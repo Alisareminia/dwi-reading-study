@@ -188,7 +188,7 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
     <div class="hero">
       <div>
         <h1>Blinded reading of diffusion MRI</h1>
-        <p><b class="num" id="nTotal">120</b> brain scans from a public stroke dataset. Some show an acute infarct and some show none. Scroll through each scan, b1000 beside the ADC map, and answer yes or no.</p>
+        <p>Brain diffusion scans from a public stroke dataset. Some show an acute infarct and some show none. Scroll through each scan, b1000 beside the ADC map, and answer yes or no.</p>
       </div>
       <svg viewBox="0 0 320 200" role="img" aria-label="An axial diffusion slice with a gold box around a small bright spot">
         <rect width="320" height="200" rx="14" fill="#05070a"/>
@@ -231,23 +231,23 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
     <div class="cards">
       <div class="card">
         <div class="k"><span class="tag">R2</span><h3>Whole-brain read</h3></div>
-        <p>Scroll through the whole scan. Is there an acute infarct anywhere?</p>
+        <p>Optional. Scroll through the whole scan. Is there an acute infarct anywhere?</p>
         <span class="bar" aria-hidden="true"><i id="barR2"></i></span>
         <div class="meta"><span id="progR2">0 of 120 answered</span><span id="leftR2"></span></div>
         <button class="btn gold" id="goR2" type="button">Start R2</button>
       </div>
       <div class="card">
         <div class="k"><span class="tag">R1</span><h3>Targeted read</h3></div>
-        <p>Each scan shows one gold box. Is there an acute infarct inside the box?</p>
+        <p>The main reading. Each scan shows one gold box; some scans have thin sections and some thick. Is there an acute infarct inside the box?</p>
         <span class="bar" aria-hidden="true"><i id="barR1"></i></span>
-        <div class="meta"><span id="progR1">0 of 120 answered</span><span id="leftR1"></span></div>
+        <div class="meta"><span id="progR1">0 of 252 answered</span><span id="leftR1"></span></div>
         <button class="btn gold" id="goR1" type="button">Start R1</button>
       </div>
     </div>
 
     <div class="rules">
       <div><b>Saved as you go</b>Every answer is saved the moment you submit it. Leave any time and continue later, on this or another device.</div>
-      <div><b>R2 before R1</b>If you do both readings, do R2 first: R1's boxes show where to look.</div>
+      <div><b>R1 is the main reading</b>R2 is optional. If you do it, do it before R1, because R1's boxes show where to look.</div>
       <div><b>Yes or no, then how sure</b>1 is a guess, 5 is certain. Answers are final once submitted.</div>
     </div>
 
@@ -341,7 +341,7 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
 {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const LS = "s8-web-v5", LSV = "s8-view";
+  const LS = "s8-web-v6", LSV = "s8-view";
   const UP = 2;
   const TEST = "ALI (test)";
   const NAMES = { R1: "R1 · Targeted read", R2: "R2 · Whole-brain read" };
@@ -361,14 +361,14 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
   const median = (a) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
   const msOf = (s, p) => Object.values(s?.[p] || {}).map((a) => a.ms).filter((x) => x > 0);
   function minutesLeft(p) {
-    const T = total(), n = nPart(state.local, p); if (n >= T) return "";
+    const T = total(p), n = nPart(state.local, p); if (n >= T) return "";
     const all = [...msOf(state.local, "R1"), ...msOf(state.local, "R2")];
     if (all.length < 3) return "";
     return "about " + Math.max(1, Math.round(median(msOf(state.local, p).length >= 3 ? msOf(state.local, p) : all) * (T - n) / 60000)) + " min left";
   }
 
   // ---------- online copy: a Google Sheet owned by the study lead (one row per answer; no account needed) ----------
-  const SHEET_URL = "https://script.google.com/macros/s/AKfycbyI_mCNkVqg5KIaxUQuVZRpAVTh7JK9O4IGK112LbkMJsRsX3NuKHRo6uLyeEvpjsMw0Q/exec", PAGE = "web-5";
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbyI_mCNkVqg5KIaxUQuVZRpAVTh7JK9O4IGK112LbkMJsRsX3NuKHRo6uLyeEvpjsMw0Q/exec", PAGE = "web-6";
   const online = () => !SHEET_URL.startsWith("__");
   function allAnswers() {
     const out = [];
@@ -447,16 +447,17 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
       recs = recs.filter((r) => r && typeof r.name === "string").sort((a, b) => (!!a.test - !!b.test) || String(a.name).localeCompare(String(b.name)));
       if (!recs.length) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "No reader has saved an answer yet."; list.appendChild(p); return; }
       for (const r of recs) {
-        const T = Math.max(1, Number(r.total) || 120);
+        const TT = (p) => Math.max(1, Number(r.totals?.[p]) || (p === "R1" ? 252 : 120));
         const box = document.createElement("div"); box.className = "who";
         const nm = document.createElement("div"); nm.className = "nm";
         const b = document.createElement("b"); b.textContent = r.name; nm.appendChild(b);
         if (r.specialty) { const s = document.createElement("span"); s.className = "muted"; s.style.fontSize = ".88rem"; s.textContent = r.specialty; nm.appendChild(s); }
         if (r.test) { const t = document.createElement("span"); t.className = "chip test"; t.textContent = "test, not counted"; nm.appendChild(t); }
-        if ((Number(r.R1) || 0) >= T && (Number(r.R2) || 0) >= T) { const t = document.createElement("span"); t.className = "chip ok"; t.textContent = "finished"; nm.appendChild(t); }
+        if (r.ai) { const t = document.createElement("span"); t.className = "chip"; t.textContent = "AI reader, reported apart"; nm.appendChild(t); }
+        if ((Number(r.R1) || 0) >= TT("R1")) { const t = document.createElement("span"); t.className = "chip ok"; t.textContent = "finished"; nm.appendChild(t); }
         box.appendChild(nm);
         for (const p of ["R2", "R1"]) {
-          const n = Math.max(0, Math.min(T, Number(r[p]) || 0));
+          const T = TT(p), n = Math.max(0, Math.min(T, Number(r[p]) || 0));
           const row = document.createElement("div"); row.className = "prow";
           const l = document.createElement("span"); l.textContent = NAMES[p];
           const bar = document.createElement("span"); bar.className = "bar"; const f = document.createElement("i"); f.style.width = (100 * n / T) + "%"; bar.appendChild(f);
@@ -482,23 +483,24 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
   }
 
   // ---------- routing ----------
-  const total = () => state.meta.orders[0].length;
-  function orderOf(part) { const k = state.local.order, n = state.meta.orders.length; return state.meta.orders[part === "R2" ? k : (k + 4) % n]; }
+  // R1 (amendment 7): 252 box items, each an image and a box (box/items.json); R2: the 120 volumes (volumes.json).
+  // Each reader keeps one order index for both readings.
+  const total = (p) => ((p || state.part) === "R1" ? state.box.orders[0].length : state.meta.orders[0].length);
+  function orderOf(part) { const k = state.local.order; return part === "R1" ? state.box.orders[k % state.box.orders.length] : state.meta.orders[k % state.meta.orders.length]; }
   function paintTop() {
-    const L = state.local, T = state.meta ? total() : 120;
+    const L = state.local, T = state.meta ? total() : 252;
     $("testChip").hidden = !isTest(L);
     $("whoChip").hidden = !L; if (L) $("whoChip").textContent = L.profile.name;
     $("tprog").hidden = !L;
     if (!L) return;
     const reading = state.view === "read" && state.part;
-    const n = reading ? nPart(L, state.part) : nAll(L), of = reading ? T : 2 * T;
-    $("count").textContent = reading ? state.part + " " + n + "/" + T : n + "/" + of;
+    const n = reading ? nPart(L, state.part) : nPart(L, "R1"), of = reading ? T : total("R1");
+    $("count").textContent = (reading ? state.part : "R1") + " " + n + "/" + of;
     $("prog").style.width = (100 * n / of) + "%";
   }
   function show(id) { for (const s of ["home", "read", "done"]) $(s).hidden = s !== id; state.view = id; $("exit2").hidden = id !== "read"; sheetPad(); }
   function route() {
     if (!state.meta) return;
-    $("nTotal").textContent = total();
     if (state.view === "read" && state.part) {
       if (nPart(state.local, state.part) >= total()) { state.part = null; state.vol = null; return goHome(); }
       show("read"); paintTop();
@@ -511,7 +513,7 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
   }
   function goHome() {
     show("home"); paintTop();
-    const T = total(), L = state.local, has = !!L;
+    const L = state.local, has = !!L;
     $("profileForm").hidden = has; $("welcome").hidden = !has;
     $("resetTest").hidden = !isTest(L); disarmReset();
     if (has) {
@@ -519,7 +521,7 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
       $("welcomeText").textContent = isTest(L) ? "Test mode: your answers are kept apart and never counted in the study." : L.profile.specialty + ". Pick up either reading where you left it.";
     }
     for (const p of ["R1", "R2"]) {
-      const n = nPart(L, p), btn = $("go" + p);
+      const T = total(p), n = nPart(L, p), btn = $("go" + p);
       $("bar" + p).style.width = (100 * n / T) + "%";
       const pr = $("prog" + p); pr.replaceChildren();
       if (n >= T) { const s = document.createElement("span"); s.className = "fin"; s.textContent = "Finished"; pr.appendChild(s); }
@@ -528,7 +530,7 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
       btn.hidden = n >= T;
       btn.textContent = n > 0 ? "Continue " + p + " at scan " + (n + 1) : "Start " + p;
     }
-    if (has && !isTest(L) && nPart(L, "R1") >= T && nPart(L, "R2") >= T) showDone(true);
+    if (has && !isTest(L) && nPart(L, "R1") >= total("R1") && nPart(L, "R2") >= total("R2")) showDone(true);
   }
 
   // ---------- profile ----------
@@ -618,7 +620,9 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
   // ---------- viewer ----------
   function newTrack() { return { seen: new Set(), box: false, zoom: false, views: new Set([state.mode]), win: false }; }
   function openVolume(idx) {
-    const ord = orderOf(state.part), code = ord[idx], v = state.meta.volumes[code];
+    const R1 = state.part === "R1", ord = orderOf(state.part), code = ord[idx];
+    const item = R1 ? state.box.items[code] : null, v = R1 ? { ...state.box.images[item.image], box: item.box } : state.meta.volumes[code];
+    const src = (c) => (R1 ? "box/img/" + state.box.items[c].image : "img/" + c) + ".png";
     state.i = idx; state.vol = code; state.ans = { yes: null, conf: null }; state.img = null; state.track = newTrack();
     $("images").hidden = true; $("loading").hidden = false; $("loading").textContent = "Loading scan…";
     $("where").textContent = NAMES[state.part] + " · scan " + (nPart(state.local, state.part) + 1) + " of " + total();
@@ -640,8 +644,8 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
       paintAnswer(); draw(); if (state.zoom) centerZoom();
     };
     img.onerror = () => { $("loading").textContent = "This scan could not load. Check your connection and reload the page."; };
-    img.src = "img/" + code + ".png";
-    const nxt = ord[idx + 1]; if (nxt) { const p = new Image(); p.src = "img/" + nxt + ".png"; }
+    img.src = src(code);
+    const nxt = ord[idx + 1]; if (nxt) { const p = new Image(); p.src = src(nxt); }
   }
   function paint(cv, vals, bright, contrast) {
     const g = cv.getContext("2d"), out = g.createImageData(cv.width, cv.height), k = contrast / 100;
@@ -781,7 +785,7 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
   state.local = loadLocal();
   if (state.local) logSession();
   paintStore(); applyView(); syncForm();
-  fetch("volumes.json").then((r) => r.json()).then((m) => { state.meta = m; route(); })
+  Promise.all([fetch("volumes.json").then((r) => r.json()), fetch("box/items.json").then((r) => r.json())]).then(([m, b]) => { state.meta = m; state.box = b; route(); })
     .catch(() => { show("home"); $("home").querySelector(".hero p").textContent = "The study files could not load. Check your connection and reload the page."; });
   sync(); startProgress();
 }
