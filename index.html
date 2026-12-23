@@ -66,6 +66,9 @@ select { min-height: 46px; background: var(--bg); border: 1px solid var(--line);
 .check input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--gold); flex: none; }
 .msg { font-size: 0.9rem; color: var(--amber); }
 .msg:empty { display: none; }
+#formMsg:empty { display: block; color: var(--muted); }      /* never an empty line, so nothing below it moves when a message comes or goes */
+#formMsg:empty::before { content: "Please fill this in once."; }
+.form.test #formMsg:empty, .form.test #formMsg:not(:empty) + #formNote { display: none; }
 .welcome { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -257,7 +260,8 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
     </div>
 
     <form class="form" id="profileForm" novalidate>
-      <h2 id="formTitle">Who is reading? (asked once)</h2>
+      <h2 id="formTitle">Who is reading?</h2>
+      <p class="msg" id="formMsg" role="status"></p>
       <p class="muted small" id="formNote" hidden>Test mode: nothing to fill in. Your answers are kept apart and never counted.</p>
       <div class="field" id="nameField"><label for="pName">Your name</label>
         <select id="pName" required>
@@ -272,7 +276,6 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
           <option>Neurologist (vascular)</option><option>Neurologist</option><option>Neurology resident</option><option>Other physician</option>
         </select></div>
       <label class="check" id="agreeRow"><input type="checkbox" id="pAgree"><span>I will read on my own, without help from other people or tools, and not discuss these cases until the study ends.</span></label>
-      <p class="msg" id="formMsg" role="status"></p>
     </form>
 
     <ol class="steps" id="steps">
@@ -542,7 +545,7 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
 
   // ---------- who is reading ----------
   const chosen = () => linked || WHO[$("pName").value] || "";
-  function syncForm() { const t = chosen() === TEST; $("nameField").hidden = !!linked; $("formTitle").textContent = linked ? "Welcome, " + linked : "Who is reading? (asked once)"; $("specField").hidden = t; $("agreeRow").hidden = t; $("formNote").hidden = !t; }
+  function syncForm() { const t = chosen() === TEST; $("nameField").hidden = !!linked; $("formTitle").textContent = linked ? "Welcome, " + linked : "Who is reading?"; $("specField").hidden = t; $("agreeRow").hidden = t; $("formNote").hidden = !t; $("profileForm").classList.toggle("test", t); }
   const formOk = () => chosen() === TEST || (chosen() && $("pSpec").value && $("pAgree").checked);
   $("pName").addEventListener("change", () => { const old = loadLocal(chosen()); if (old) { state.local = old; begin(); } else syncForm(); });
   $("profileForm").addEventListener("input", () => { if (formOk()) $("formMsg").textContent = ""; });
