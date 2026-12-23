@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stroke DWI Reading Study</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="x-search" content="A blinded reading page for brain diffusion MRI. A reader scrolls through each scan, b1000 beside the ADC map, and answers yes or no with a confidence from 1 to 5. Dark reading-room style with a gold box, progress bars per reader and answers saved as they are given. Works on phones, tablets and computers.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta name="theme-color" content="#0b0e13">
 <style>
 :root {
-  --bg: #0b0e13; --panel: #141922; --panel2: #1a2130; --line: #262e3b; --fg: #e8ebf0; --muted: #98a2b1;
-  --gold: #d9a12b; --gold-ink: #1a1204; --indigo: #4b5fd1; --teal: #12a38f; --amber: #e3ab4f;
-  --ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --bg: #0b0e13; --panel: #141922; --panel2: #1a2130; --line: #2a3342; --fg: #e8ebf0; --muted: #a3adbb;
+  --gold: #d9a12b; --gold-ink: #1a1204; --indigo: #5566d8; --teal: #1bb29c; --amber: #e3ab4f;
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sheet: 0px; color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -22,17 +20,19 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--
   padding-bottom: calc(var(--sheet) + env(safe-area-inset-bottom, 0px)); }
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); }
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: clamp(1.7rem, 4.2vw, 2.6rem); line-height: 1.08; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 4.2vw, 2.5rem); line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; text-wrap: balance; }
 h2 { font-size: 1.05rem; font-weight: 600; }
-h3 { font-size: 1.2rem; font-weight: 600; }
+h3 { font-size: 1.15rem; font-weight: 600; }
 .muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 button, select, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: var(--gold); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* top bar */
-.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+.top { position: sticky; top: 0; z-index: 20; background: var(--bg); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); margin-bottom: 18px; }
 .top .wrap { display: flex; align-items: center; gap: 12px; min-height: 56px; padding-bottom: 0; flex-wrap: wrap; }
 .brand { font-weight: 600; display: flex; align-items: center; gap: 10px; margin-right: auto; }
@@ -42,45 +42,54 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .chip.warn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); }
 .chip.test { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); }
 .tprog { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--muted); }
-.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar { display: block; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .bar > i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 3px; transition: width .3s; }
 .tprog .bar { width: 120px; }
 
 /* home */
-.home { display: grid; gap: 22px; max-width: 980px; }
+.home { display: grid; gap: 22px; max-width: 960px; margin: 0 auto; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 8px 0 4px; }
-.hero p { color: var(--muted); font-size: 1.02rem; max-width: 60ch; margin-top: 12px; }
-.hero svg { width: 100%; height: auto; max-height: 230px; }
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 12px; align-content: start; }
-.card .k { display: flex; align-items: center; gap: 10px; }
-.tag { font: 600 0.8rem var(--mono); color: var(--gold-ink); background: var(--gold); border-radius: 6px; padding: 2px 8px; }
-.card p { color: var(--muted); }
-.card .meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
-.card .fin { color: var(--teal); font-weight: 600; }
-.btn { min-height: 46px; border-radius: 10px; padding: 10px 18px; border: 1px solid var(--line); background: var(--panel2); font-weight: 600; }
+.hero p { color: var(--muted); font-size: 1.02rem; max-width: 58ch; margin-top: 12px; }
+.hero svg { width: 100%; height: auto; max-height: 220px; }
+.card, .form, .track, .welcome { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.btn { min-height: 46px; border-radius: 10px; padding: 10px 18px; border: 1px solid var(--line); background: var(--panel2); font-weight: 600; text-decoration: none; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; }
 .btn.gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
-.btn.gold:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn.gold:disabled { background: transparent; color: var(--muted); border-color: var(--line); cursor: default; font-weight: 500; }
 .btn.quiet { background: transparent; color: var(--muted); font-weight: 500; min-height: 40px; }
 .btn.quiet:hover { color: var(--fg); }
-.btn.danger { background: transparent; color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); font-weight: 500; }
-.form { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
+.btn.amber { background: transparent; color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); font-weight: 500; }
+.form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; }
 .field label { font-size: 0.88rem; color: var(--muted); }
-select, input[type=text] { min-height: 46px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 16px; }
+select { min-height: 46px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 16px; }
 .check { display: flex; gap: 12px; align-items: flex-start; font-size: 0.95rem; }
 .check input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--gold); flex: none; }
-.msg { font-size: 0.9rem; color: var(--amber); min-height: 1.3em; }
-.welcome { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
-.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.msg { font-size: 0.9rem; color: var(--amber); }
+.msg:empty { display: none; }
+.welcome { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.steps { display: grid; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; list-style: none; margin: 0; padding: 0 18px; }
+.step { display: grid; grid-template-columns: 40px minmax(0, 1fr) 220px; gap: 16px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; }
+.badge { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); color: var(--muted); font: 600 0.95rem var(--mono); }
+.step.now .badge { border-color: var(--gold); color: var(--gold); }
+.step.done .badge { border-color: var(--teal); background: var(--teal); color: #04201b; }
+.step .body { display: grid; gap: 6px; }
+.step .body p { color: var(--muted); font-size: 0.95rem; }
+.step .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 0.85rem; color: var(--muted); }
+.step .act { display: grid; gap: 6px; justify-items: stretch; text-align: center; font-size: 0.88rem; color: var(--muted); }
+.step .act .fin { color: var(--teal); font-weight: 600; }
+.step.lock h3 { color: var(--muted); }
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .rules div { border-top: 2px solid var(--line); padding-top: 10px; font-size: 0.92rem; color: var(--muted); }
 .rules b { color: var(--fg); display: block; margin-bottom: 2px; font-weight: 600; }
-.track { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
+.track { display: grid; gap: 14px; }
 .track .head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .who { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .who:first-child { border-top: 0; padding-top: 0; }
 .who .nm { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.prow { display: grid; grid-template-columns: 140px minmax(0, 1fr) 76px; gap: 12px; align-items: center; font-size: 0.88rem; }
+.prow { display: grid; grid-template-columns: 70px minmax(0, 1fr) 84px; gap: 12px; align-items: center; font-size: 0.88rem; }
 .prow .bar > i { background: var(--teal); }
 .prow .n { text-align: right; }
 .facts { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
@@ -88,6 +97,7 @@ details.more { color: var(--muted); font-size: 0.92rem; }
 details.more summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
 details.more > div { display: grid; gap: 10px; }
 textarea.code { width: 100%; min-height: 110px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 12px/1.4 var(--mono); word-break: break-all; }
+.foot { border-top: 1px solid var(--line); padding-top: 14px; font-size: 0.82rem; color: var(--muted); }
 
 /* reading */
 .reader { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
@@ -97,8 +107,8 @@ textarea.code { width: 100%; min-height: 110px; background: var(--bg); border: 1
 .seg button { border: 0; background: transparent; color: var(--muted); border-radius: 7px; padding: 0 14px; min-height: 38px; font-size: 0.9rem; font-weight: 500; }
 .seg button[aria-pressed="true"] { background: var(--panel2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
 .where { font-size: 0.9rem; color: var(--muted); }
-.images { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.images.one { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin: 0 auto; width: 100%; }
+.images { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin: 0 auto; max-width: max(420px, calc((100svh - 250px) * 2 * var(--ar, 0.85))); }   /* image, slider and dots always fit the screen */
+.images.one { grid-template-columns: minmax(0, 1fr); max-width: max(300px, calc((100svh - 250px) * var(--ar, 0.85))); }
 .pane { position: relative; background: #000; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .pane.zoom { overflow: auto; touch-action: pan-x pan-y; overscroll-behavior: contain; }
 .stage { position: relative; width: 100%; }
@@ -106,11 +116,28 @@ textarea.code { width: 100%; min-height: 110px; background: var(--bg); border: 1
 .stage canvas { display: block; width: 100%; height: auto; }
 .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lab { position: absolute; top: 8px; left: 8px; font: 500 0.75rem var(--mono); color: #d3d9e2; background: rgba(0,0,0,.6); padding: 2px 7px; border-radius: 4px; pointer-events: none; z-index: 2; }
-.loading { display: grid; place-items: center; min-height: 280px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; text-align: center; padding: 20px; }
+.loading { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 280px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; text-align: center; padding: 20px; }
 .slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
-.slider input { width: 100%; accent-color: var(--gold); height: 32px; }
+.slider .rng { position: relative; display: grid; align-items: center; }
+.slider input { width: 100%; accent-color: var(--gold); height: 32px; margin: 0; position: relative; z-index: 1; }
+.slider .span { position: absolute; left: 11px; right: 11px; bottom: 0; height: 4px; pointer-events: none; }
+.slider .span i { position: absolute; top: 0; height: 4px; min-width: 6px; border-radius: 2px; background: var(--gold); }
 .slider .btn { min-height: 44px; min-width: 48px; padding: 0 12px; }
-.secno { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: -6px; }
+.secbar { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+.dots { display: inline-flex; gap: 4px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.dots button { width: 26px; height: 26px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--gold); }
+.dots button.seen::before { background: var(--gold); }
+.dots button[aria-current="true"]::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); }
+input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }     /* drawn the same in every browser */
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #465268; }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #465268; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; border: 3px solid var(--bg); background: var(--gold); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--bg); background: var(--gold); }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "▸"; margin-right: 8px; color: var(--gold); display: inline-block; transition: transform .15s; }
+details[open] > summary::before { transform: rotate(90deg); }
 details.win { color: var(--muted); font-size: 0.9rem; }
 details.win summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
 .wins { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; padding-bottom: 6px; }
@@ -128,17 +155,17 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
 .cf button { min-height: 46px; font-family: var(--mono); }
 .cf button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 .scale { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
-.boxinfo { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); }
-.need { font-size: 0.85rem; color: var(--amber); min-height: 1.3em; }
+.fb { border: 1px solid color-mix(in srgb, var(--teal) 55%, var(--line)); background: color-mix(in srgb, var(--teal) 10%, var(--panel)); border-radius: 10px; padding: 12px 14px; font-size: 0.95rem; }
+.fb b { display: block; }
 .panel .btn.gold { width: 100%; min-height: 52px; font-size: 1.02rem; }
 .saveline { font-size: 0.8rem; color: var(--muted); }
-
 .mobileExit { display: none !important; }
-/* done */
-.done { max-width: 760px; display: grid; gap: 18px; }
+.endscreen { max-width: 720px; margin: 24px auto; display: grid; gap: 18px; }
+.endscreen .big { font-size: 1.1rem; }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-height: 520px) {
   .reader { grid-template-columns: minmax(0, 1fr); }
+  .viewer { gap: 8px; }
   .panel { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 30; border-radius: 16px 16px 0 0; border-width: 1px 0 0;
     padding: 12px max(14px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
     gap: 10px; box-shadow: 0 -10px 30px rgba(0,0,0,.45); }
@@ -148,25 +175,43 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
   .yn button { min-height: 46px; }
   .cf button { min-height: 42px; }
   .panel .btn.gold { min-height: 48px; }
-  .boxinfo { font-size: 0.82rem; }
-  .tools .where { width: 100%; order: -1; }
-  .hint.keys { display: none; }
+  .tools .where, .hint.keys { display: none; }
+  .tools, .tools .row { justify-content: center; width: 100%; }
   .mobileExit:not([hidden]) { display: inline-flex !important; }
-  .boxinfo, .need { display: none !important; }
-  .images.one { max-width: min(100%, calc((100svh - var(--sheet) - 216px) * var(--ar, 0.85))); }
+  .images { max-width: min(100%, calc((100svh - var(--sheet) - 206px) * 2 * var(--ar, 0.85))); }
+  .images.one { max-width: min(100%, calc((100svh - var(--sheet) - 206px) * var(--ar, 0.85))); }
+}
+@media (max-width: 950px) { .tprog .bar, #whoChip { display: none !important; } }
+@media (max-width: 950px) and (max-height: 519px) {          /* a phone held sideways: answers beside the image */
+  .brand span { display: none; }
+  .top { margin-bottom: 8px; }
+  .top .wrap { min-height: 46px; }
+  .viewer { gap: 8px; }
+  .reader { grid-template-columns: minmax(0, 1fr) 236px; gap: 12px; }
+  .panel { padding: 12px; gap: 8px; top: 58px; }
+  .panel .part, .panel .saveline, .panel .exitBtn, .panel .scale, .panel .confH, .tools .where, .hint { display: none; }
+  .yn button, .cf button, .panel .btn.gold { min-height: 42px; }
+  .mobileExit:not([hidden]) { display: inline-flex !important; }
+  .images { max-width: calc((100svh - 190px) * 2 * var(--ar, 0.85)); margin: 0 auto; width: 100%; }
+  .images.one { max-width: calc((100svh - 190px) * var(--ar, 0.85)); }
 }
 @media (max-width: 720px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .hero svg { max-height: 150px; order: -1; }
-  .cards, .rules { grid-template-columns: minmax(0, 1fr); }
-  .prow { grid-template-columns: minmax(0, 1fr) 70px; }
-  .prow .bar { grid-column: 1 / -1; grid-row: 2; }
-  .tprog .bar, #whoChip { display: none !important; }
+  .hero svg { max-height: 120px; order: -1; }
+  .rules { grid-template-columns: minmax(0, 1fr); }
+  .step { grid-template-columns: 40px minmax(0, 1fr); align-items: start; }
+  .step .act { grid-column: 2; justify-items: stretch; }
   .brand span { display: none; }
+  .top { margin-bottom: 8px; }
   .top .wrap { gap: 8px; min-height: 50px; }
-  .seg button { padding: 0 11px; }
+  #dotsLabel { display: none; }
+  .secbar { gap: 8px; }
+  .dots { gap: 2px; }
+  .dots button { width: 24px; height: 24px; }
+  .tools .row { gap: 6px; flex-wrap: nowrap; }
+  .seg button { padding: 0 10px; }
+  .tools .btn { padding: 6px 10px; font-size: 0.9rem; white-space: nowrap; }
   .brand .btn { min-height: 36px; padding: 4px 8px; }
-  .hero svg { max-height: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -188,35 +233,37 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
     <div class="hero">
       <div>
         <h1>Blinded reading of diffusion MRI</h1>
-        <p>Brain diffusion scans from a public stroke dataset. Some show an acute infarct and some show none. Scroll through each scan, b1000 beside the ADC map, and answer yes or no.</p>
+        <p id="intro">You will see brain diffusion scans from a public stroke dataset, b1000 beside the ADC map. Each scan has one gold box. Decide whether there is an acute infarct inside the box, and how sure you are. Some boxes hold one and some do not.</p>
       </div>
-      <svg viewBox="0 0 320 200" role="img" aria-label="An axial diffusion slice with a gold box around a small bright spot">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Drawing of a brain section with a gold box">
         <rect width="320" height="200" rx="14" fill="#05070a"/>
         <ellipse cx="160" cy="100" rx="78" ry="88" fill="#3a3f47"/>
         <ellipse cx="160" cy="100" rx="70" ry="80" fill="#5d636c"/>
         <path d="M150 62 q10 -8 20 0 l-4 30 h-12z M150 138 q10 8 20 0 l-4 -30 h-12z" fill="#2a2e35"/>
         <path d="M128 70 q-18 30 0 60 M192 70 q18 30 0 60" stroke="#4a5058" stroke-width="6" fill="none"/>
-        <circle cx="196" cy="84" r="6" fill="#eef1f5"/><circle cx="196" cy="84" r="11" fill="#eef1f5" opacity=".18"/>
         <rect x="182" y="70" width="28" height="28" fill="none" stroke="#d9a12b" stroke-width="2.5" rx="2"/>
-        <text x="16" y="186" fill="#98a2b1" font-family="IBM Plex Mono, monospace" font-size="11">b1000</text>
+        <text x="16" y="186" fill="#98a2b1" font-family="ui-monospace, Menlo, monospace" font-size="11">b1000</text>
       </svg>
     </div>
 
     <div class="welcome" id="welcome" hidden>
-      <div><b id="welcomeName"></b><div class="muted" id="welcomeText" style="font-size:.92rem"></div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div><b id="welcomeName"></b><div class="muted small" id="welcomeText"></div></div>
+      <div class="row">
         <button class="btn quiet" id="homeCode" type="button">Backup code</button>
-        <button class="btn danger" id="resetTest" type="button" hidden>Delete my test answers</button>
+        <button class="btn quiet" id="switchWho" type="button">Not you? Change name</button>
+        <button class="btn quiet" id="skipWait" type="button" hidden>Skip practice and waiting (test only)</button>
+        <button class="btn amber" id="resetTest" type="button" hidden>Delete my test answers</button>
       </div>
     </div>
 
     <form class="form" id="profileForm" novalidate>
-      <h2>Who is reading? (asked once)</h2>
-      <div class="field"><label for="pName">Your name</label>
+      <h2 id="formTitle">Who is reading? (asked once)</h2>
+      <p class="muted small" id="formNote" hidden>Test mode: nothing to fill in. Your answers are kept apart and never counted.</p>
+      <div class="field" id="nameField"><label for="pName">Your name</label>
         <select id="pName" required>
           <option value="">Choose…</option>
-          <option>Yasaman</option><option>Dr. Bavarsad Shahripour</option>
-          <option value="ALI (test)">ALI (test) · study lead, answers not counted</option>
+          <option value="yasaman">Yasaman</option><option value="bavarsad">Dr. Bavarsad Shahripour</option>
+          <option value="ali">ALI (test) · study lead, answers not counted</option>
         </select></div>
       <div class="field" id="specField"><label for="pSpec">Specialty</label>
         <select id="pSpec" required>
@@ -225,46 +272,42 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
           <option>Neurologist (vascular)</option><option>Neurologist</option><option>Neurology resident</option><option>Other physician</option>
         </select></div>
       <label class="check" id="agreeRow"><input type="checkbox" id="pAgree"><span>I will read on my own, without help from other people or tools, and not discuss these cases until the study ends.</span></label>
-      <p class="msg" id="formMsg"></p>
+      <p class="msg" id="formMsg" role="status"></p>
     </form>
 
-    <div class="cards">
-      <div class="card">
-        <div class="k"><span class="tag">R2</span><h3>Whole-brain read</h3></div>
-        <p>Optional. Scroll through the whole scan. Is there an acute infarct anywhere?</p>
-        <span class="bar" aria-hidden="true"><i id="barR2"></i></span>
-        <div class="meta"><span id="progR2">0 of 120 answered</span><span id="leftR2"></span></div>
-        <button class="btn gold" id="goR2" type="button">Start R2</button>
-      </div>
-      <div class="card">
-        <div class="k"><span class="tag">R1</span><h3>Targeted read</h3></div>
-        <p>The main reading. Each scan shows one gold box; some scans have thin sections and some thick. Is there an acute infarct inside the box?</p>
-        <span class="bar" aria-hidden="true"><i id="barR1"></i></span>
-        <div class="meta"><span id="progR1">0 of 252 answered</span><span id="leftR1"></span></div>
-        <button class="btn gold" id="goR1" type="button">Start R1</button>
-      </div>
-    </div>
+    <ol class="steps" id="steps">
+      <li class="step" id="stepP"><span class="badge">1</span>
+        <div class="body"><h3>Practice</h3><p>8 boxes, with the answer shown after each one. About 2 minutes. Not saved or scored.</p></div>
+        <div class="act"><button class="btn gold" id="goP" type="button">Start practice</button></div></li>
+      <li class="step" id="step1"><span class="badge">2</span>
+        <div class="body"><h3>Part 1</h3><p id="text1"></p><span class="bar" aria-hidden="true"><i id="bar1"></i></span><div class="meta"><span id="prog1"></span><span id="left1"></span></div></div>
+        <div class="act"><button class="btn gold" id="go1" type="button">Start Part 1</button><span id="note1"></span></div></li>
+      <li class="step" id="step2"><span class="badge">3</span>
+        <div class="body"><h3>Part 2</h3><p id="text2"></p><span class="bar" aria-hidden="true"><i id="bar2"></i></span><div class="meta"><span id="prog2"></span><span id="left2"></span></div></div>
+        <div class="act"><button class="btn gold" id="go2" type="button">Start Part 2</button><span id="note2"></span><button class="btn quiet" id="cal2" type="button" hidden>Add to calendar</button></div></li>
+    </ol>
 
     <div class="rules">
-      <div><b>Saved as you go</b>Every answer is saved the moment you submit it. Leave any time and continue later, on this or another device.</div>
-      <div><b>R1 is the main reading</b>R2 is optional. If you do it, do it before R1, because R1's boxes show where to look.</div>
-      <div><b>Yes or no, then how sure</b>1 is a guess, 5 is certain. Answers are final once submitted.</div>
+      <div><b>View every section of the box</b>Each box covers a few sections. Look at all of them, then answer yes or no, and how sure you are: 1 is a guess, 5 is certain.</div>
+      <div><b>Stop whenever you like</b>Every answer is saved as you submit it and is final. Come back later on this or another device and continue where you stopped.</div>
+      <div><b>A computer or tablet is best</b>Read in a dim room if you can. A phone works, but small infarcts are harder to judge on it.</div>
     </div>
 
     <section class="track" id="trackPanel" hidden aria-label="Progress of each reader">
-      <div class="head"><h2>Progress of each reader</h2><span class="muted" style="font-size:.82rem">Counts only, live. Nobody sees anyone else's answers.</span></div>
-      <div id="trackList"><p class="muted" style="font-size:.9rem">No reader has saved an answer yet.</p></div>
+      <div class="head"><h2>Progress of each reader</h2><span class="muted small">Only the study lead sees this. Counts only, no answers.</span></div>
+      <div id="trackList"><p class="muted small">Loading…</p></div>
     </section>
 
     <details class="more">
       <summary>Continue on another device with a backup code</summary>
       <div>
-        <p>Your answers are saved online, so on another device just choose the same name and continue. If this device was offline, paste the backup code instead.</p>
+        <p>Your answers are saved online, so on another device just open the same link and continue. If this device was offline, paste the backup code here instead.</p>
         <textarea class="code" id="restoreCode" aria-label="Backup code"></textarea>
         <button class="btn" id="restoreBtn" type="button" style="justify-self:start">Restore my answers</button>
-        <p class="msg" id="restoreMsg"></p>
+        <p class="msg" id="restoreMsg" role="status"></p>
       </div>
     </details>
+    <p class="foot">Images: ISLES 2022 dataset (Hernandez Petzsche et al.), CC BY 4.0, processed for this study. For research only, not for patient care.</p>
   </section>
 
   <!-- reading -->
@@ -272,27 +315,25 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
     <div class="viewer">
       <div class="tools">
         <span class="where" id="where"></span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="row">
           <div class="seg" id="viewSeg" role="group" aria-label="Images shown">
             <button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="b" aria-pressed="false">b1000</button><button type="button" data-v="a" aria-pressed="false">ADC</button>
           </div>
-          <div class="seg" id="zoomSeg" role="group" aria-label="Zoom">
-            <button type="button" data-v="1" aria-pressed="false">Zoom</button>
-          </div>
-          <button class="btn quiet mobileExit" id="goBox2" type="button" hidden>Box</button>
+          <div class="seg" id="zoomSeg" role="group" aria-label="Zoom"><button type="button" data-v="1" aria-pressed="false">Zoom</button></div>
+          <button class="btn quiet" id="goBox" type="button">Go to box</button>
         </div>
       </div>
       <div class="images" id="images">
         <div class="pane" id="paneB"><span class="lab">b1000</span><div class="stage"><canvas id="cvB"></canvas><svg id="ovB"></svg></div></div>
         <div class="pane" id="paneA"><span class="lab">ADC</span><div class="stage"><canvas id="cvA"></canvas><svg id="ovA"></svg></div></div>
       </div>
-      <div class="loading" id="loading" hidden>Loading scan…</div>
+      <div class="loading" id="loading" hidden><span id="loadText">Loading scan…</span><button class="btn" id="retry" type="button" hidden>Try again</button></div>
       <div class="slider">
         <button class="btn" id="up" type="button" aria-label="Previous section">▲</button>
-        <input type="range" id="secRange" min="1" max="1" value="1" aria-label="Section">
+        <div class="rng"><input type="range" id="secRange" min="1" max="1" value="1" aria-label="Section"><span class="span" aria-hidden="true"><i id="boxSpan"></i></span></div>
         <button class="btn" id="down" type="button" aria-label="Next section">▼</button>
       </div>
-      <p class="secno num" id="secNo"></p>
+      <div class="secbar"><span class="num" id="secNo"></span><span id="dotsLabel">Box sections viewed</span><span class="dots" id="dots" role="group" aria-label="Sections of the box; filled when viewed"></span></div>
       <details class="win">
         <summary>Brightness and contrast</summary>
         <div class="wins">
@@ -303,303 +344,270 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
         </div>
       </details>
       <p class="hint">Sections run from the skull base upward. Patient's right is on your left. On a phone or tablet, drag up or down on the image to move through sections.</p>
-      <p class="hint keys">Keys: ↑ ↓ sections · Y / N answer · 1–5 how sure · V images · Z zoom · Enter submits.</p>
+      <p class="hint keys">Keys: ↑ ↓ sections · Y / N answer · 1–5 how sure · V images · Z zoom · B box · Enter submits.</p>
     </div>
     <aside class="panel" aria-label="Your answer">
       <span class="part" id="partTag"></span>
       <div class="q">
-        <h2 id="qText"></h2>
+        <h2 id="qText">Acute infarct inside the box?</h2>
         <div class="yn" id="qYes"><button type="button" data-v="1" aria-pressed="false">Yes</button><button type="button" data-v="0" aria-pressed="false">No</button></div>
       </div>
-      <div class="q">
+      <div class="q" id="confQ">
         <h2 class="confH">How sure are you?</h2>
         <div class="cf" id="qConf" role="group" aria-label="How sure are you, 1 guess to 5 certain"><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="5" aria-pressed="false">5</button></div>
         <div class="scale"><span>1 guess</span><span>5 certain</span></div>
       </div>
-      <div class="boxinfo" id="boxInfo" hidden><span id="boxSecs"></span><button class="btn quiet" id="goBox" type="button">Go to box</button></div>
-      <p class="need" id="need"></p>
+      <div class="fb" id="fb" hidden role="status"><b id="fbHead"></b><span id="fbText"></span></div>
       <button class="btn gold" id="submit" type="button" disabled>Submit and next</button>
-      <button class="btn quiet exitBtn" id="exit" type="button">Save and go to menu</button>
+      <button class="btn quiet exitBtn" id="exit" type="button">Back to menu</button>
       <p class="saveline" id="saveLine"></p>
     </aside>
   </section>
 
-  <!-- done / backup code -->
-  <section class="done" id="done" hidden>
-    <h1 id="doneTitle">Reading complete</h1>
-    <p id="doneText" class="muted"></p>
+  <!-- end of a part, backup code -->
+  <section class="endscreen" id="done" hidden>
+    <h1 id="doneTitle"></h1>
+    <p id="doneText" class="big"></p>
+    <p id="doneSave" class="muted" role="status"></p>
+    <div class="row" id="calRow" hidden><a class="btn gold" id="calG" target="_blank" rel="noopener">Add to Google Calendar</a><button class="btn" id="calI" type="button">Apple or Outlook calendar</button></div>
     <div id="codeBox" hidden style="display:grid;gap:10px">
       <p class="muted">This code holds your answers only. Send it to the study lead if asked, or paste it on another device to continue there.</p>
-      <textarea class="code" id="code" readonly></textarea>
-      <button class="btn gold" id="copy" type="button" style="justify-self:start">Copy code</button>
+      <textarea class="code" id="code" readonly aria-label="Your backup code"></textarea>
+      <button class="btn" id="copy" type="button" style="justify-self:start">Copy code</button>
     </div>
-    <button class="btn" id="back" type="button" style="justify-self:start">Back to menu</button>
+    <p class="muted small" id="onNote" role="status"></p>
+    <div class="row"><button class="btn gold" id="goOn" type="button" hidden></button><button class="btn" id="back" type="button">Back to menu</button></div>
   </section>
 </main>
-
 <script>
 {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const LS = "s8-web-v6", LSV = "s8-view";
-  const UP = 2;
-  const TEST = "ALI (test)";
-  const NAMES = { R1: "R1 · Targeted read", R2: "R2 · Whole-brain read" };
+  const PAGE = "web-7", SHEET_URL = "https://script.google.com/macros/s/AKfycbyI_mCNkVqg5KIaxUQuVZRpAVTh7JK9O4IGK112LbkMJsRsX3NuKHRo6uLyeEvpjsMw0Q/exec";
+  const LS = "s8-web-v7", LSV = "s8-view", UP = 2, DAY = 864e5;
+  const WHO = { yasaman: "Yasaman", bavarsad: "Dr. Bavarsad Shahripour", ali: "ALI (test)" }, TEST = WHO.ali;
+  const query = new URLSearchParams(location.search), linked = WHO[(query.get("r") || "").toLowerCase()] || "";   // personal link: ?r=yasaman
+  const idOf = (name) => Object.keys(WHO).find((k) => WHO[k] === name) || "";
   const narrow = () => window.matchMedia("(max-width: 640px)").matches;
   const device = () => { const w = window.innerWidth, coarse = window.matchMedia("(pointer: coarse)").matches; return w < 640 ? "phone" : (coarse || w < 1024) ? "tablet" : "desktop"; };
-  const state = { meta: null, local: null, canSave: false, view: "home", part: null, i: 0, sec: 0, vol: null,
-    img: null, ans: null, started: 0, wB: 0, cB: 100, cA: 100, mode: "both", zoom: false, track: null, writing: Promise.resolve(), resetArmed: false };
+  const longDate = (d) => d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const SESSION = Math.random().toString(36).slice(2, 10);
+  const state = { box: null, practice: null, local: null, storage: true, canSave: false, view: "home", part: null, i: 0, sec: 0, vol: null, img: null, ans: null, fb: false,
+    wB: 0, cB: 100, cA: 100, mode: "both", zoom: false, track: null, writing: Promise.resolve(), sending: 0, plain: false, looked: "", armed: false, phoneOk: false, prac: null, ended: null };
   try { const v = localStorage.getItem(LSV); state.mode = v === "b" || v === "a" || v === "both" ? v : (narrow() ? "b" : "both"); } catch (e) { state.mode = narrow() ? "b" : "both"; }
 
-  // ---------- local storage ----------
-  const valid = (s) => s && s.v === 5 && s.profile && s.R1 && s.R2;
-  const isTest = (s) => !!s?.profile?.test;
-  function loadLocal() { try { const s = JSON.parse(localStorage.getItem(LS) || "null"); return valid(s) ? s : null; } catch (e) { return null; } }
-  function saveLocal() { try { if (state.local) localStorage.setItem(LS, JSON.stringify(state.local)); else localStorage.removeItem(LS); } catch (e) { /* private mode */ } }
-  const nPart = (s, p) => Object.keys(s?.[p] || {}).length;
-  const nAll = (s) => nPart(s, "R1") + nPart(s, "R2");
+  // ---------- storage on this device: one record per reader ----------
+  const valid = (s) => s && s.v === 6 && s.profile && s.profile.name && s.R1;
+  const isTest = (s) => s?.profile?.name === TEST;
+  function loadLocal(name) { try { const s = JSON.parse(localStorage.getItem(LS + ":" + name) || "null"); return valid(s) ? s : null; } catch (e) { return null; } }
+  function saveLocal() {
+    try { if (state.local) { localStorage.setItem(LS + ":" + state.local.profile.name, JSON.stringify(state.local)); localStorage.setItem(LS, state.local.profile.name); } state.storage = true; }
+    catch (e) { state.storage = false; }
+  }
   const median = (a) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-  const msOf = (s, p) => Object.values(s?.[p] || {}).map((a) => a.ms).filter((x) => x > 0);
+
+  // ---------- parts: Part 1, a wait of washout_days, Part 2. Which boxes come first depends on the reader's arm ----------
+  const arm = () => (isTest(state.local) || !state.local ? (state.local?.order || 0) : state.box.readers[state.local.profile.name]);
+  const list = (p) => state.box.arms[arm()][p];
+  const answered = (p) => (state.local ? list(p).filter((c) => c in state.local.R1) : []);
+  function part(p) {
+    const of = list(p).length, n = answered(p).length, done = n >= of; if (p === "1") return { of, n, done, open: true };
+    let opens = null;
+    if (answered("1").length >= list("1").length) {            // the first midnight after the full wait, so that the day named is open all day
+      const last = Math.max(...answered("1").map((c) => Date.parse(state.local.R1[c].at) || 0)); opens = new Date(last + state.box.washout_days * DAY); opens.setHours(24, 0, 0, 0);
+    }
+    return { of, n, done, opens, open: !!state.local?.skip || n > 0 || (!!opens && Date.now() >= opens.getTime()) };
+  }
+  const practiced = () => !!state.local && (!!state.local.practice || !!state.local.skip || answered("1").length > 0);
   function minutesLeft(p) {
-    const T = total(p), n = nPart(state.local, p); if (n >= T) return "";
-    const all = [...msOf(state.local, "R1"), ...msOf(state.local, "R2")];
-    if (all.length < 3) return "";
-    return "about " + Math.max(1, Math.round(median(msOf(state.local, p).length >= 3 ? msOf(state.local, p) : all) * (T - n) / 60000)) + " min left";
+    const s = part(p); if (s.done || !s.open || !state.local) return ""; const ms = [...answered("1"), ...answered("2")].map((c) => state.local.R1[c].ms).filter((x) => x > 0);
+    return ms.length < 5 ? "" : "about " + Math.max(1, Math.round(median(ms.slice(-60)) * (s.of - s.n) / 60000)) + (s.n ? " min left" : " min");
   }
 
-  // ---------- online copy: a Google Sheet owned by the study lead (one row per answer; no account needed) ----------
-  const SHEET_URL = "https://script.google.com/macros/s/AKfycbyI_mCNkVqg5KIaxUQuVZRpAVTh7JK9O4IGK112LbkMJsRsX3NuKHRo6uLyeEvpjsMw0Q/exec", PAGE = "web-6";
+  // ---------- online copy: a Google Sheet owned by the study lead (one row per answer; readers need no account) ----------
   const online = () => !SHEET_URL.startsWith("__");
-  function allAnswers() {
-    const out = [];
-    for (const p of ["R1", "R2"]) for (const [code, a] of Object.entries(state.local?.[p] || {})) out.push({ reading: p, code, ...a });
-    return out;
+  const known = () => Object.entries(state.local?.R1 || {}).filter(([c]) => !state.box || c in state.box.items);
+  const unsent = () => { const ok = state.local?.sent || {}; return known().filter(([c]) => !ok["R1|" + c]).map(([code, a]) => ({ reading: "R1", code, ...a })); };
+  async function api(body, q, ms) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 25000);
+    try {
+      const r = await fetch(SHEET_URL + (q ? "?" + q : ""), { signal: ctl.signal, ...(body ? { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), keepalive: !state.plain && (body.answers || []).length < 20 } : {}) });
+      if (!r.ok) throw new Error("http " + r.status);
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || "failed"); return j;
+    } finally { clearTimeout(t); }
   }
-  function unsent() { const ok = state.local?.sent || {}; return allAnswers().filter((a) => !ok[a.reading + "|" + a.code]); }
-  async function api(body, query) {
-    const r = await fetch(SHEET_URL + (query ? "?" + query : ""), body
-      ? { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) } : {});
-    if (!r.ok) throw new Error("http " + r.status);
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || "failed");
-    return j;
-  }
-  function pushRemote() {           // send every answer and visit the sheet has not confirmed; retried until it has
-    if (!online() || !state.local?.profile) { paintStore(); return Promise.resolve(); }
+  function pushRemote() {           // send every answer and visit the sheet has not confirmed; repeated until it has
+    if (!online() || !state.local) { paintStore(); return Promise.resolve(); }
+    state.sending += 1;
     state.writing = state.writing.then(async () => {
-      const L = state.local, todo = unsent(), sess = (L.sessions || []).slice(L.sessSent || 0);
+      const L = state.local; if (!L) return;
+      const todo = unsent(), sess = (L.sessions || []).slice(L.sessSent || 0); if (!todo.length && !sess.length) { state.canSave = true; return; }
       for (let i = 0; i < Math.max(todo.length, 1); i += 40) {
-        const j = await api({ reader: L.profile.name, specialty: L.profile.specialty, test: isTest(L), order: L.order,
-          startedR1: L.startedAt?.R1 || "", startedR2: L.startedAt?.R2 || "", page: PAGE, answers: todo.slice(i, i + 40), sessions: i ? [] : sess });
+        const j = await api({ reader: L.profile.name, specialty: L.profile.specialty, order: L.order, startedR1: L.startedAt?.["1"] || "", startedR2: "", page: PAGE, answers: todo.slice(i, i + 40), sessions: i ? [] : sess });
         if (state.local !== L) return;
-        L.sent = L.sent || {};
         for (const k of j.confirmed || []) L.sent[k] = 1;
         if (!i) L.sessSent = (L.sessSent || 0) + sess.length;
         saveLocal();
       }
       state.canSave = unsent().length === 0;
-    }).catch(() => { state.canSave = false; }).finally(paintStore);
+    }).catch(() => { state.canSave = false; state.plain = true; }).finally(() => { state.sending -= 1; paintStore(); if (state.view === "done") paintSaved(); });
     return state.writing;
   }
-  async function fetchRecord(name) { return (await api(null, "reader=" + encodeURIComponent(name))).record; }
   function merge(rec) {             // add answers that are in the sheet but not on this device
-    if (!rec || !state.local) return 0;
-    let added = 0;
-    if (nAll(state.local) === 0 && Number.isInteger(rec.order)) state.local.order = rec.order;
-    state.local.sent = state.local.sent || {};
-    for (const p of ["R1", "R2"]) for (const [c, a] of Object.entries(rec[p] || {})) {
-      if (!(c in state.local[p])) { state.local[p][c] = a; added++; }
-      state.local.sent[p + "|" + c] = 1;
-    }
-    state.local.startedAt = { ...(rec.startedAt || {}), ...(state.local.startedAt || {}) };
+    if (!rec || !state.local) return;
+    for (const [c, a] of Object.entries(rec.R1 || {})) { if (!(c in state.box.items)) continue; if (!(c in state.local.R1)) state.local.R1[c] = a; state.local.sent["R1|" + c] = 1; }
+    if (rec.startedAt?.R1 && !state.local.startedAt["1"] && answered("1").length) state.local.startedAt["1"] = rec.startedAt.R1;
     saveLocal();
-    return added;
   }
+  async function pull(ms) { const L = state.local, r = await api(null, "reader=" + encodeURIComponent(L.profile.name), ms || 15000); if (state.local === L) merge(r.record); }
   async function sync() {
-    if (online() && state.local?.profile) { try { merge(await fetchRecord(state.local.profile.name)); state.canSave = true; } catch (e) { /* offline */ } }
+    if (online() && state.local) { try { await pull(); } catch (e) { /* offline: tried again on the next visit */ } }
     await pushRemote();
-    if (state.view === "home" && state.meta) route();
+    if (state.view === "home") goHome(); else if (state.view === "read" && state.part !== "P" && state.vol in (state.local?.R1 || {})) { state.vol = null; nextBox(); }
   }
-  setInterval(() => { if (unsent().length) pushRemote(); }, 30000);
-  window.addEventListener("online", () => pushRemote());
+  setInterval(() => { if (state.box && unsent().length) pushRemote(); }, 30000);
+  window.addEventListener("online", () => { if (state.box) sync(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && state.box && state.local && state.view === "home") sync(); });   // a tab left open notices that Part 2 has opened
+  window.addEventListener("beforeunload", (e) => { if (state.box && unsent().length && (!state.storage || state.view === "done")) { e.preventDefault(); e.returnValue = ""; } });
   function logSession() {
-    const L = state.local; if (!L) return;
-    L.sessions = L.sessions || [];
-    const last = L.sessions[L.sessions.length - 1];
-    if (last && last.id === SESSION) return;
+    const L = state.local; if (!L || L.sessions.some((s) => s.id === SESSION)) return;
     L.sessions.push({ id: SESSION, at: new Date().toISOString(), dev: device(), w: window.innerWidth, h: window.innerHeight });
     if (L.sessions.length > 300) { L.sessSent = Math.max(0, (L.sessSent || 0) - (L.sessions.length - 300)); L.sessions = L.sessions.slice(-300); }
     saveLocal();
   }
-  const SESSION = Math.random().toString(36).slice(2, 10);
-  // ---------- live progress of every reader (counts only, from the sheet) ----------
+  function paintStore() {
+    const e = $("store"), short = narrow(), wait = state.box ? unsent().length : 0; e.title = "";
+    const set = (t, c) => { e.textContent = t; e.className = "chip " + c; };
+    if (!online()) set(short ? "This device" : "Saved on this device", "warn");
+    else if (!state.local) set("Online", "ok");
+    else if (wait && state.sending) set("Saving…", "");
+    else if (wait) { set((short ? "" : state.storage ? "Saved here · " : "") + wait + " to send", "warn"); e.title = "Answers on their way to the study sheet; sent again automatically until they arrive"; }
+    else set(short ? "Saved" : "All answers saved online", "ok");
+    $("saveLine").textContent = state.part === "P" ? "Practice answers are not saved or scored." : !state.storage ? "This browser cannot store answers. Keep the page open until they are sent, or use a normal (not private) window." : online() ? "Each answer is saved online as you submit it. Without a connection it is kept here and sent later." : "Each answer is saved on this device.";
+  }
+
+  // ---------- progress of every reader: only in the study lead's test mode, counts only ----------
+  let progressTimer = 0;
   function startProgress() {
-    if (!online()) return;
-    $("trackPanel").hidden = false;
-    const load = async () => {
-      try { paintProgress((await api(null, "progress=1")).progress || []); }
-      catch (e) { if (!$("trackList").children.length) $("trackList").textContent = "Progress could not be loaded yet. It retries every minute."; }
-    };
-    load(); setInterval(load, 60000);
+    const on = online() && isTest(state.local); $("trackPanel").hidden = !on; clearInterval(progressTimer); progressTimer = 0; if (!on) return;
+    const load = async () => { try { paintProgress((await api(null, "progress=1", 15000)).progress || []); } catch (e) { if (!$("trackList").querySelector(".who")) $("trackList").textContent = "Progress could not be loaded yet. It is tried again every minute."; } };
+    load(); progressTimer = setInterval(load, 60000);
   }
   function paintProgress(recs) {
-      const list = $("trackList"); list.replaceChildren();
-      recs = recs.filter((r) => r && typeof r.name === "string").sort((a, b) => (!!a.test - !!b.test) || String(a.name).localeCompare(String(b.name)));
-      if (!recs.length) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "No reader has saved an answer yet."; list.appendChild(p); return; }
-      for (const r of recs) {
-        const TT = (p) => Math.max(1, Number(r.totals?.[p]) || (p === "R1" ? 252 : 120));
-        const box = document.createElement("div"); box.className = "who";
-        const nm = document.createElement("div"); nm.className = "nm";
-        const b = document.createElement("b"); b.textContent = r.name; nm.appendChild(b);
-        if (r.specialty) { const s = document.createElement("span"); s.className = "muted"; s.style.fontSize = ".88rem"; s.textContent = r.specialty; nm.appendChild(s); }
-        if (r.test) { const t = document.createElement("span"); t.className = "chip test"; t.textContent = "test, not counted"; nm.appendChild(t); }
-        if (r.ai) { const t = document.createElement("span"); t.className = "chip"; t.textContent = "AI reader, reported apart"; nm.appendChild(t); }
-        if ((Number(r.R1) || 0) >= TT("R1")) { const t = document.createElement("span"); t.className = "chip ok"; t.textContent = "finished"; nm.appendChild(t); }
-        box.appendChild(nm);
-        for (const p of ["R2", "R1"]) {
-          const T = TT(p), n = Math.max(0, Math.min(T, Number(r[p]) || 0));
-          const row = document.createElement("div"); row.className = "prow";
-          const l = document.createElement("span"); l.textContent = NAMES[p];
-          const bar = document.createElement("span"); bar.className = "bar"; const f = document.createElement("i"); f.style.width = (100 * n / T) + "%"; bar.appendChild(f);
-          const c = document.createElement("span"); c.className = "n num"; c.textContent = n + " / " + T;
-          row.append(l, bar, c); box.appendChild(row);
-        }
-        const facts = document.createElement("div"); facts.className = "facts";
-        const add = (t) => { const s = document.createElement("span"); s.textContent = t; facts.appendChild(s); };
-        add(typeof r.last === "string" && r.last ? "Last answer " + new Date(r.last).toLocaleString() : "Started, no answers yet");
-        if (Number(r.medianS) > 0) add("Typical time per scan " + Number(r.medianS) + " s");
-        if (Number(r.sessions) > 0) add(Number(r.sessions) + (Number(r.sessions) === 1 ? " visit" : " visits"));
-        if (typeof r.device === "string" && r.device) add("Last on " + r.device);
-        box.appendChild(facts); list.appendChild(box);
+    const box = $("trackList"); box.replaceChildren(); const by = Object.fromEntries(recs.map((r) => [r.name, r]));
+    for (const name of [WHO.yasaman, WHO.bavarsad]) {
+      const r = by[name], n = Number(r?.R1) || 0, a = state.box.arms[state.box.readers[name]], w = el("div", "who"), nm = el("div", "nm"); nm.append(el("b", "", name)); if (r?.specialty) nm.append(el("span", "muted small", r.specialty)); w.append(nm);
+      let left = n;
+      for (const p of ["1", "2"]) {
+        const of = a[p].length, k = Math.min(of, Math.max(0, left)); left -= of; const row = el("div", "prow"), bar = el("span", "bar"), f = el("i"); f.style.width = (100 * k / of) + "%"; bar.append(f);
+        row.append(el("span", "", "Part " + p), bar, el("span", "n num", k + " / " + of)); w.append(row);
       }
-  }
-  function paintStore() {
-    const el = $("store"), short = narrow(), waiting = unsent().length;
-    if (!online()) { el.textContent = short ? "This device" : "Saved on this device"; el.className = "chip warn"; }
-    else if (!state.local?.profile) { el.textContent = "Online"; el.className = "chip ok"; el.title = ""; }
-    else if (waiting) { el.textContent = (short ? "" : "Saved here · ") + waiting + " to send"; el.className = "chip warn"; el.title = "Answers waiting to reach the study sheet; sent automatically when the connection returns"; }
-    else { el.textContent = short ? "Online" : "Saved online"; el.className = "chip ok"; el.title = ""; }
-    $("saveLine").textContent = online() ? "Each answer is saved online as you submit it; if the connection drops, it is sent automatically later." : "Each answer is saved on this device.";
+      const facts = el("div", "facts"), add = (t) => facts.append(el("span", "", t));
+      add(r?.last ? "Last answer " + new Date(r.last).toLocaleString() : "Not started");
+      if (n === a["1"].length && r?.last) { const d = new Date(Date.parse(r.last) + state.box.washout_days * DAY); d.setHours(24, 0, 0, 0); add("Part 2 opens " + longDate(d)); }
+      if (Number(r?.medianS) > 0) add("Typical time per box " + Number(r.medianS) + " s"); if (Number(r?.sessions) > 0) add(Number(r.sessions) + (Number(r.sessions) === 1 ? " visit" : " visits")); if (r?.device) add("Last on " + r.device);
+      w.append(facts); box.append(w);
+    }
   }
 
-  // ---------- routing ----------
-  // R1 (amendment 7): 252 box items, each an image and a box (box/items.json); R2: the 120 volumes (volumes.json).
-  // Each reader keeps one order index for both readings.
-  const total = (p) => ((p || state.part) === "R1" ? state.box.orders[0].length : state.meta.orders[0].length);
-  function orderOf(part) { const k = state.local.order; return part === "R1" ? state.box.orders[k % state.box.orders.length] : state.meta.orders[k % state.meta.orders.length]; }
+  // ---------- home ----------
+  function show(id) { for (const s of ["home", "read", "done"]) $(s).hidden = s !== id; state.view = id; $("exit2").hidden = id !== "read"; sheetPad(); paintTop(); paintStore(); }
   function paintTop() {
-    const L = state.local, T = state.meta ? total() : 252;
-    $("testChip").hidden = !isTest(L);
-    $("whoChip").hidden = !L; if (L) $("whoChip").textContent = L.profile.name;
-    $("tprog").hidden = !L;
-    if (!L) return;
-    const reading = state.view === "read" && state.part;
-    const n = reading ? nPart(L, state.part) : nPart(L, "R1"), of = reading ? T : total("R1");
-    $("count").textContent = (reading ? state.part : "R1") + " " + n + "/" + of;
-    $("prog").style.width = (100 * n / of) + "%";
-  }
-  function show(id) { for (const s of ["home", "read", "done"]) $(s).hidden = s !== id; state.view = id; $("exit2").hidden = id !== "read"; sheetPad(); }
-  function route() {
-    if (!state.meta) return;
-    if (state.view === "read" && state.part) {
-      if (nPart(state.local, state.part) >= total()) { state.part = null; state.vol = null; return goHome(); }
-      show("read"); paintTop();
-      const ord = orderOf(state.part), done = state.local[state.part];
-      const next = ord.findIndex((c) => !(c in done));
-      if (state.vol !== ord[next]) openVolume(next);
-      return;
-    }
-    goHome();
+    const L = state.local, p = state.view === "read" ? state.part : null; $("testChip").hidden = !isTest(L) || (!!p && narrow()); $("whoChip").hidden = !L; if (L) $("whoChip").textContent = L.profile.name;
+    $("tprog").hidden = !p; if (!p) return;
+    const n = p === "P" ? state.prac.i : part(p).n, of = p === "P" ? state.practice.items.length : part(p).of;
+    $("count").textContent = (p === "P" ? "Practice " : "Part " + p + " · ") + Math.min(n + 1, of) + "/" + of; $("prog").style.width = (100 * n / of) + "%";
   }
   function goHome() {
-    show("home"); paintTop();
-    const L = state.local, has = !!L;
-    $("profileForm").hidden = has; $("welcome").hidden = !has;
-    $("resetTest").hidden = !isTest(L); disarmReset();
-    if (has) {
+    state.part = null; state.vol = null; state.img = null; show("home");
+    const L = state.local, one = part("1"), two = part("2"), ready = practiced();
+    $("profileForm").hidden = !!L; $("welcome").hidden = !L; $("switchWho").hidden = !!linked; $("resetTest").hidden = !isTest(L); $("skipWait").hidden = !isTest(L) || !!L.skip; disarm(); syncForm();
+    if (L) {
       $("welcomeName").textContent = "Reading as " + L.profile.name;
-      $("welcomeText").textContent = isTest(L) ? "Test mode: your answers are kept apart and never counted in the study." : L.profile.specialty + ". Pick up either reading where you left it.";
+      $("welcomeText").textContent = isTest(L) ? "Test mode: your answers are kept apart and never counted." : two.done ? "You have finished. Thank you for your time." : one.done ? "Part 1 is finished. Thank you." : one.n ? "Welcome back. Continue where you stopped." : "Start with the practice boxes.";
     }
-    for (const p of ["R1", "R2"]) {
-      const T = total(p), n = nPart(L, p), btn = $("go" + p);
-      $("bar" + p).style.width = (100 * n / T) + "%";
-      const pr = $("prog" + p); pr.replaceChildren();
-      if (n >= T) { const s = document.createElement("span"); s.className = "fin"; s.textContent = "Finished"; pr.appendChild(s); }
-      else pr.textContent = n + " of " + T + " answered";
-      $("left" + p).textContent = has ? minutesLeft(p) : "";
-      btn.hidden = n >= T;
-      btn.textContent = n > 0 ? "Continue " + p + " at scan " + (n + 1) : "Start " + p;
+    const now = !ready ? "P" : !one.done ? "1" : !two.done ? "2" : "";
+    const step = (id, k, done, num, lock) => { const e = $("step" + id); e.classList.toggle("now", now === k); e.classList.toggle("done", done); e.classList.toggle("lock", !!lock); e.querySelector(".badge").textContent = done ? "✓" : num; };
+    step("P", "P", ready, "1"); step("1", "1", one.done, "2", !ready); step("2", "2", two.done, "3", !two.open);
+    $("goP").textContent = ready ? "Practice again" : "Start practice"; $("goP").classList.toggle("gold", !ready); $("goP").classList.toggle("quiet", ready); $("goP").disabled = !state.practice;
+    $("text1").textContent = one.of + " boxes, in as many sittings as you like."; $("text2").textContent = two.of + " more boxes, four weeks after Part 1.";
+    for (const [p, s] of [["1", one], ["2", two]]) {
+      const go = $("go" + p), note = $("note" + p), lock = p === "1" ? !ready : !s.open; $("bar" + p).style.width = (100 * s.n / s.of) + "%"; $("bar" + p).parentElement.hidden = !s.n; $("prog" + p).textContent = s.n ? s.n + " of " + s.of + " answered" : ""; $("left" + p).textContent = minutesLeft(p);
+      go.hidden = s.done || (p === "2" && lock); go.disabled = lock; go.textContent = s.n ? "Continue Part " + p : "Start Part " + p; note.className = s.done ? "fin" : "";
+      note.textContent = s.done ? "Finished" : p === "1" ? (lock ? "Opens after the practice" : "") : lock ? (s.opens ? "Opens on " + longDate(s.opens) : "Opens four weeks after you finish Part 1") : "";
     }
-    if (has && !isTest(L) && nPart(L, "R1") >= total("R1") && nPart(L, "R2") >= total("R2")) showDone(true);
+    $("cal2").hidden = two.open || !two.opens; startProgress();
   }
 
-  // ---------- profile ----------
-  function syncForm() {
-    const t = $("pName").value === TEST;
-    $("specField").hidden = t; $("agreeRow").hidden = t;
-  }
-  function formOk() { return $("pName").value === TEST || ($("pName").value && $("pSpec").value && $("pAgree").checked); }
-  $("pName").addEventListener("change", syncForm);
+  // ---------- who is reading ----------
+  const chosen = () => linked || WHO[$("pName").value] || "";
+  function syncForm() { const t = chosen() === TEST; $("nameField").hidden = !!linked; $("formTitle").textContent = linked ? "Welcome, " + linked : "Who is reading? (asked once)"; $("specField").hidden = t; $("agreeRow").hidden = t; $("formNote").hidden = !t; }
+  const formOk = () => chosen() === TEST || (chosen() && $("pSpec").value && $("pAgree").checked);
+  $("pName").addEventListener("change", () => { const old = loadLocal(chosen()); if (old) { state.local = old; begin(); } else syncForm(); });
   $("profileForm").addEventListener("input", () => { if (formOk()) $("formMsg").textContent = ""; });
   $("profileForm").addEventListener("submit", (e) => e.preventDefault());
-  async function startPart(p) {
-    if (!state.local) {
-      if (!formOk()) {
-        $("formMsg").textContent = "Please fill in this short form first, then press Start " + p + " again.";
-        $("profileForm").scrollIntoView({ behavior: "smooth", block: "center" }); $("pName").focus({ preventScroll: true });
-        return;
-      }
-      const t = $("pName").value === TEST;
-      state.local = { v: 5, profile: { name: $("pName").value, specialty: t ? "Study lead (test)" : $("pSpec").value, test: t || undefined, started: new Date().toISOString() },
-        order: Math.floor(Math.random() * state.meta.orders.length), R1: {}, R2: {}, startedAt: {}, sessions: [] };
-      if (!t) delete state.local.profile.test;
-      logSession();
-      if (online()) { try { merge(await fetchRecord(state.local.profile.name)); } catch (e) { /* offline: start fresh, merged later */ } }
-    }
-    state.local.startedAt = state.local.startedAt || {};
-    if (!state.local.startedAt[p]) state.local.startedAt[p] = new Date().toISOString();
-    saveLocal(); pushRemote();
-    state.part = p; state.vol = null; state.view = "read"; route(); window.scrollTo({ top: 0 });
+  function begin() { logSession(); saveLocal(); goHome(); sync(); }
+  const fresh = (name, specialty) => ({ v: 6, profile: { name, specialty, started: new Date().toISOString() }, order: name === TEST ? (query.get("arm") === "1" ? 1 : 0) : state.box.readers[name], R1: {}, startedAt: {}, sessions: [], sent: {}, sessSent: 0 });
+  async function adopt() {            // a personal link opened on a new device: continue from the answers already in the sheet
+    if (!linked || state.local || !online()) return;
+    const say = (t) => { if (!state.local && (t || $("formMsg").textContent.startsWith("Looking"))) $("formMsg").textContent = t; }; say("Looking for your earlier answers…");
+    try {
+      const rec = (await api(null, "reader=" + encodeURIComponent(linked), 15000)).record; if (state.local) return;
+      state.looked = linked;
+      if (rec && Object.keys(rec.R1 || {}).some((c) => c in state.box.items)) { state.local = fresh(linked, rec.specialty || ""); if (linked === TEST && rec.order === 1) state.local.order = 1; merge(rec); begin(); return; }
+    } catch (e) { /* offline: asked again at the next visit; answers are merged then */ }
+    say("");
   }
-  $("goR1").addEventListener("click", () => startPart("R1"));
-  $("goR2").addEventListener("click", () => startPart("R2"));
-  const toMenu = () => { state.part = null; state.vol = null; state.img = null; goHome(); window.scrollTo({ top: 0 }); };
-  $("exit").addEventListener("click", toMenu);
-  $("exit2").addEventListener("click", toMenu);
+  async function enter() {            // the reader's record: from this device, else new and filled from the sheet
+    if (state.local) return true;
+    if (!formOk()) { $("formMsg").textContent = "Please fill in this short form first."; $("profileForm").scrollIntoView({ behavior: "smooth", block: "center" }); (linked ? $("pSpec") : $("pName")).focus({ preventScroll: true }); return false; }
+    state.local = fresh(chosen(), chosen() === TEST ? "Study lead (test)" : $("pSpec").value);
+    logSession(); saveLocal(); if (online() && state.looked !== state.local.profile.name) { try { await pull(10000); } catch (e) { /* offline: merged later */ } } return true;
+  }
+  $("switchWho").addEventListener("click", () => { state.local = null; try { localStorage.removeItem(LS); } catch (e) { /* */ } $("pName").value = ""; $("pSpec").value = ""; $("pAgree").checked = false; goHome(); });
+  async function start(p, btn) {
+    if (btn.dataset.busy) return; btn.dataset.busy = "1"; const text = btn.textContent; if (!state.local && online() && formOk()) btn.textContent = "Opening…";
+    try {
+      if (!await enter()) return;
+      if (p !== "P") {
+        const s = part(p); if (s.done || !s.open || !practiced()) return goHome();
+        if (device() === "phone" && !state.phoneOk) { state.phoneOk = true; $(state.view === "done" ? "onNote" : "note" + p).textContent = "Small infarcts are easier to judge on a computer or tablet. You can still go on here."; btn.dataset.keep = "1"; btn.textContent = "Continue on this phone"; return; }
+        if (!state.local.startedAt[p]) { state.local.startedAt[p] = new Date().toISOString(); saveLocal(); }
+        pushRemote();
+      } else { if (practiced() && answered("1").length === 0 && !state.local.practice && !state.local.skip) return goHome(); state.prac = { i: 0, right: 0 }; }
+      state.part = p; state.vol = null; show("read"); nextBox(); window.scrollTo({ top: 0 });
+    } finally { delete btn.dataset.busy; if (btn.textContent === "Opening…" && !btn.dataset.keep) btn.textContent = text; delete btn.dataset.keep; }
+  }
+  for (const p of ["P", "1", "2"]) $("go" + p).addEventListener("click", (e) => start(p, e.currentTarget));
+  for (const id of ["exit", "exit2"]) $(id).addEventListener("click", () => { goHome(); window.scrollTo({ top: 0 }); });
 
-  // ---------- test reader: delete and start again ----------
-  function disarmReset() { state.resetArmed = false; $("resetTest").textContent = "Delete my test answers"; }
+  // ---------- test reader: skip the wait, delete and start again ----------
+  $("skipWait").addEventListener("click", () => { if (isTest(state.local)) { state.local.skip = true; saveLocal(); goHome(); } });
+  function disarm() { state.armed = false; $("resetTest").textContent = "Delete my test answers"; }
   $("resetTest").addEventListener("click", async () => {
     if (!isTest(state.local)) return;
-    if (!state.resetArmed) { state.resetArmed = true; $("resetTest").textContent = "Tap again to delete"; setTimeout(() => { if (state.resetArmed) disarmReset(); }, 5000); return; }
-    try { await state.writing; if (online()) await api({ reset: true, reader: TEST }); } catch (e) { /* offline: the sheet keeps its copy */ }
-    state.local = null; saveLocal(); disarmReset();
-    $("pName").value = ""; $("pSpec").value = ""; $("pAgree").checked = false; syncForm(); goHome();
+    if (!state.armed) { state.armed = true; $("resetTest").textContent = "Tap again to delete"; setTimeout(() => { if (state.armed) disarm(); }, 5000); return; }
+    $("resetTest").textContent = "Deleting…"; let ok = true; try { await state.writing; if (online()) await api({ reset: true, reader: TEST }); } catch (e) { ok = false; }
+    if (!ok) { disarm(); $("welcomeText").textContent = "The study sheet could not be reached, so nothing was deleted. Try again in a minute."; return; }
+    try { localStorage.removeItem(LS + ":" + TEST); localStorage.removeItem(LS); } catch (e) { /* */ }
+    state.local = null; $("pName").value = ""; goHome();
   });
 
-  // ---------- restore from a backup code ----------
+  // ---------- backup code ----------
+  const code = () => btoa(unescape(encodeURIComponent(JSON.stringify({ s8: 6, ...state.local }))));
   $("restoreBtn").addEventListener("click", () => {
     try {
-      const s = JSON.parse(decodeURIComponent(escape(atob($("restoreCode").value.trim()))));
-      delete s.s8;
-      if (!valid(s)) throw new Error("format");
-      if (state.local && nAll(state.local) > nAll(s)) { $("restoreMsg").textContent = "This device already has more answers than that code, so nothing was changed."; return; }
-      state.local = s; logSession(); saveLocal(); pushRemote();
-      $("restoreMsg").textContent = "Restored " + nAll(s) + " answers."; $("restoreCode").value = ""; goHome();
+      const s = JSON.parse(decodeURIComponent(escape(atob($("restoreCode").value.trim())))); delete s.s8; if (!valid(s)) throw new Error("format");
+      if (linked && s.profile.name !== linked) { $("restoreMsg").textContent = "That code belongs to another reader."; return; }
+      const mine = state.local && state.local.profile.name === s.profile.name ? state.local : loadLocal(s.profile.name); if (mine) { s.R1 = { ...s.R1, ...mine.R1 }; s.sent = { ...s.sent, ...mine.sent }; s.practice = s.practice || mine.practice; }
+      state.local = s; $("restoreCode").value = ""; begin(); $("restoreMsg").textContent = "Restored: " + known().length + " answers.";
     } catch (e) { $("restoreMsg").textContent = "That code could not be read. Copy the whole code and try again."; }
   });
 
   // ---------- scanner-style interpolation (Fourier zero-filling) ----------
-  function dirichlet(t, n) {
-    if (Math.abs(t) < 1e-9) return 1;
-    const s = Math.sin(Math.PI * t), d = n * Math.sin(Math.PI * t / n);
-    return n % 2 ? s / d : s * Math.cos(Math.PI * t / n) / d;
-  }
-  function interpMatrix(n) {
-    const m = new Float32Array(UP * n * n);
-    for (let i = 0; i < UP * n; i++) { const x = (i + 0.5) / UP - 0.5; for (let k = 0; k < n; k++) m[i * n + k] = dirichlet(x - k, n); }
-    return m;
-  }
+  function dirichlet(t, n) { if (Math.abs(t) < 1e-9) return 1; const s = Math.sin(Math.PI * t), d = n * Math.sin(Math.PI * t / n); return n % 2 ? s / d : s * Math.cos(Math.PI * t / n) / d; }
+  function interpMatrix(n) { const m = new Float32Array(UP * n * n); for (let i = 0; i < UP * n; i++) { const x = (i + 0.5) / UP - 0.5; for (let k = 0; k < n; k++) m[i * n + k] = dirichlet(x - k, n); } return m; }
   function upsample(src, h, w, Mr, Mc) {
     const H = UP * h, Wd = UP * w, tmp = new Float32Array(H * w), out = new Float32Array(H * Wd);
     for (let i = 0; i < H; i++) for (let k = 0; k < h; k++) { const m = Mr[i * h + k]; if (!m) continue; for (let c = 0; c < w; c++) tmp[i * w + c] += m * src[k * w + c]; }
@@ -607,187 +615,166 @@ details.win summary { cursor: pointer; min-height: 40px; display: flex; align-it
     return out;
   }
   function section(sec) {
-    const I = state.img;
-    if (I.cache[sec]) return I.cache[sec];
-    const { v, px, W } = I, half = (x0) => {
-      const a = new Float32Array(v.h * v.w);
-      for (let r = 0; r < v.h; r++) for (let c = 0; c < v.w; c++) a[r * v.w + c] = px[((sec * v.h + r) * W + x0 + c) * 4];
-      return upsample(a, v.h, v.w, I.Mr, I.Mc);
-    };
+    const I = state.img; if (I.cache[sec]) return I.cache[sec];
+    const { v, px, W } = I, half = (x0) => { const a = new Float32Array(v.h * v.w); for (let r = 0; r < v.h; r++) for (let c = 0; c < v.w; c++) a[r * v.w + c] = px[((sec * v.h + r) * W + x0 + c) * 4]; return upsample(a, v.h, v.w, I.Mr, I.Mc); };
     return (I.cache[sec] = { b: half(0), a: half(v.w) });
   }
 
+  // ---------- time on the box, without the time the page is hidden ----------
+  const clock = { sum: 0, t: 0, on: false };
+  const clockStart = () => { clock.sum = 0; clock.t = performance.now(); clock.on = !document.hidden; };
+  const clockRead = () => Math.round(clock.sum + (clock.on ? performance.now() - clock.t : 0));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (clock.on) clock.sum += performance.now() - clock.t; clock.on = false; } else if (!clock.on) { clock.t = performance.now(); clock.on = true; } });
+
   // ---------- viewer ----------
-  function newTrack() { return { seen: new Set(), box: false, zoom: false, views: new Set([state.mode]), win: false }; }
-  function openVolume(idx) {
-    const R1 = state.part === "R1", ord = orderOf(state.part), code = ord[idx];
-    const item = R1 ? state.box.items[code] : null, v = R1 ? { ...state.box.images[item.image], box: item.box } : state.meta.volumes[code];
-    const src = (c) => (R1 ? "box/img/" + state.box.items[c].image : "img/" + c) + ".png";
-    state.i = idx; state.vol = code; state.ans = { yes: null, conf: null }; state.img = null; state.track = newTrack();
-    $("images").hidden = true; $("loading").hidden = false; $("loading").textContent = "Loading scan…";
-    $("where").textContent = NAMES[state.part] + " · scan " + (nPart(state.local, state.part) + 1) + " of " + total();
-    paintAnswer(); paintTop();
+  function current(k) {                // the k-th box of the part: {id, file, w, h, n, box}
+    if (state.part === "P") { const it = state.practice.items[k]; return it && { id: "p" + k, file: "practice/img/" + it.image + ".png", ...state.practice.images[it.image], box: it.box, item: it }; }
+    const c = list(state.part)[k], it = c && state.box.items[c]; return it && { id: c, file: "box/img/" + it.image + ".png", ...state.box.images[it.image], box: it.box };
+  }
+  function nextBox() {
+    const P = state.part === "P", k = P ? state.prac.i : list(state.part).findIndex((c) => !(c in state.local.R1));
+    if (P ? k >= state.practice.items.length : k < 0) return finish(state.part);
+    openBox(k);
+  }
+  function openBox(k) {
+    const v = current(k); state.i = k; state.vol = v.id; state.ans = { yes: null, conf: null }; state.img = null; state.fb = false; state.track = { seen: new Set(), zoom: state.zoom, views: new Set([state.mode]) };
+    $("images").hidden = true; $("loading").hidden = false; $("loadText").textContent = "Loading scan…"; $("retry").hidden = true; $("fb").hidden = true; $("dots").replaceChildren(); $("secNo").textContent = "";
+    $("where").textContent = state.part === "P" ? "Practice box " + (k + 1) + " of " + state.practice.items.length : "Part " + state.part + " · box " + (part(state.part).n + 1) + " of " + part(state.part).of; $("partTag").textContent = $("where").textContent;
+    paintAnswer(); paintTop(); paintStore();
     const img = new Image();
     img.onload = () => {
-      if (state.vol !== code) return;
-      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
-      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      if (state.vol !== v.id || state.view !== "read") return;
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
       state.img = { v, px: g.getImageData(0, 0, img.width, img.height).data, W: img.width, cache: {}, Mr: interpMatrix(v.h), Mc: interpMatrix(v.w) };
-      for (const cv of [$("cvB"), $("cvA")]) { cv.width = UP * v.w; cv.height = UP * v.h; }
-      for (const ov of [$("ovB"), $("ovA")]) ov.setAttribute("viewBox", "0 0 " + v.w + " " + v.h);
-      for (const p of [$("paneB"), $("paneA")]) p.style.aspectRatio = v.w + " / " + v.h;
-      $("images").style.setProperty("--ar", (v.w / v.h).toFixed(4));
-      $("secRange").max = v.n;
-      state.sec = state.part === "R1" ? v.box.start : Math.floor(v.n / 2);
-      $("loading").hidden = true; $("images").hidden = false;
-      state.started = performance.now();
-      paintAnswer(); draw(); if (state.zoom) centerZoom();
+      for (const cv of [$("cvB"), $("cvA")]) { cv.width = UP * v.w; cv.height = UP * v.h; } for (const ov of [$("ovB"), $("ovA")]) ov.setAttribute("viewBox", "0 0 " + v.w + " " + v.h); for (const p of [$("paneB"), $("paneA")]) p.style.aspectRatio = v.w + " / " + v.h;
+      $("images").style.setProperty("--ar", (v.w / v.h).toFixed(4)); $("secRange").max = v.n; const b = v.box, m = Math.max(1, v.n - 1);
+      $("boxSpan").style.left = (100 * b.s0 / m) + "%"; $("boxSpan").style.width = (100 * (b.s1 - b.s0) / m) + "%";
+      for (let s = b.s0; s <= b.s1; s++) { const d = el("button"); d.type = "button"; d.dataset.s = s; d.setAttribute("aria-label", "Section " + (s + 1)); $("dots").append(d); }
+      state.sec = b.start; $("loading").hidden = true; $("images").hidden = false; clockStart(); draw(); paintAnswer(); if (state.zoom) centerZoom();
     };
-    img.onerror = () => { $("loading").textContent = "This scan could not load. Check your connection and reload the page."; };
-    img.src = src(code);
-    const nxt = ord[idx + 1]; if (nxt) { const p = new Image(); p.src = src(nxt); }
+    img.onerror = () => { if (state.vol !== v.id) return; $("loadText").textContent = "This scan could not load. Check your connection."; $("retry").hidden = false; };
+    img.src = v.file; for (const j of [k + 1, k + 2]) { const n = current(j); if (n) { const q = new Image(); q.src = n.file; } }
   }
+  $("retry").addEventListener("click", () => openBox(state.i));
   function paint(cv, vals, bright, contrast) {
     const g = cv.getContext("2d"), out = g.createImageData(cv.width, cv.height), k = contrast / 100;
-    for (let p = 0; p < vals.length; p++) {
-      const x = Math.min(255, Math.max(0, vals[p])), y = Math.min(255, Math.max(0, (x - 128) * k + 128 + bright * 2)), d = p * 4;
-      out.data[d] = out.data[d + 1] = out.data[d + 2] = y; out.data[d + 3] = 255;
-    }
+    for (let p = 0; p < vals.length; p++) { const x = Math.min(255, Math.max(0, vals[p])), y = Math.min(255, Math.max(0, (x - 128) * k + 128 + bright * 2)), d = p * 4; out.data[d] = out.data[d + 1] = out.data[d + 2] = y; out.data[d + 3] = 255; }
     g.putImageData(out, 0, 0);
   }
+  const SVG = "http://www.w3.org/2000/svg";
+  function outline(cells) {            // border of the outlined voxels in this section
+    const has = new Set(cells.map(([, r, c]) => r + "," + c)); let d = "";
+    for (const [, r, c] of cells) { if (!has.has((r - 1) + "," + c)) d += `M${c} ${r}h1`; if (!has.has((r + 1) + "," + c)) d += `M${c} ${r + 1}h1`; if (!has.has(r + "," + (c - 1))) d += `M${c} ${r}v1`; if (!has.has(r + "," + (c + 1))) d += `M${c + 1} ${r}v1`; }
+    return d;
+  }
   function draw() {
-    if (!state.img) return;
-    const v = state.img.v, s = section(state.sec), b = v.box;
-    if (state.mode !== "a") paint($("cvB"), s.b, state.wB, state.cB);
-    if (state.mode !== "b") paint($("cvA"), s.a, 0, state.cA);
-    $("secNo").textContent = "Section " + (state.sec + 1) + " of " + v.n;
-    $("secRange").value = state.sec + 1;
-    const inBox = state.sec >= b.s0 && state.sec <= b.s1, showBox = state.part === "R1" && inBox;
-    if (state.track) { state.track.seen.add(state.sec); if (showBox) state.track.box = true; }
+    if (!state.img) return; const v = state.img.v, s = section(state.sec), b = v.box, inBox = state.sec >= b.s0 && state.sec <= b.s1;
+    if (state.mode !== "a") paint($("cvB"), s.b, state.wB, state.cB); if (state.mode !== "b") paint($("cvA"), s.a, 0, state.cA);
+    $("secNo").textContent = "Section " + (state.sec + 1) + " of " + v.n; $("secRange").value = state.sec + 1; state.track.seen.add(state.sec);
+    for (const d of $("dots").children) { const k = Number(d.dataset.s); d.classList.toggle("seen", state.track.seen.has(k)); d.setAttribute("aria-current", String(k === state.sec)); }
+    const cells = state.fb ? (v.item.voxels || []).filter((x) => x[0] === state.sec) : [];
     for (const ov of [$("ovB"), $("ovA")]) {
       ov.replaceChildren();
-      if (!showBox) continue;
-      const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      r.setAttribute("x", b.c0 - 0.2); r.setAttribute("y", b.r0 - 0.2);
-      r.setAttribute("width", b.c1 - b.c0 + 1.4); r.setAttribute("height", b.r1 - b.r0 + 1.4);
-      r.setAttribute("fill", "none"); r.setAttribute("stroke", "#d9a12b"); r.setAttribute("stroke-width", 0.45);
-      ov.appendChild(r);
+      if (inBox) { const r = document.createElementNS(SVG, "rect"); for (const [k, x] of Object.entries({ x: b.c0 - 0.2, y: b.r0 - 0.2, width: b.c1 - b.c0 + 1.4, height: b.r1 - b.r0 + 1.4, fill: "none", stroke: "#d9a12b", "stroke-width": 0.45 })) r.setAttribute(k, x); ov.append(r); }
+      if (cells.length) { const p = document.createElementNS(SVG, "path"); for (const [k, x] of Object.entries({ d: outline(cells), fill: "none", stroke: "#1bb29c", "stroke-width": 0.35, "stroke-linecap": "square" })) p.setAttribute(k, x); ov.append(p); }
     }
+    paintAnswer();
   }
-  function setSec(s) { if (!state.img) return; const n = Math.max(0, Math.min(state.img.v.n - 1, s)); if (n === state.sec && state.track?.seen.has(n)) return; state.sec = n; draw(); }
+  function setSec(s) { if (!state.img) return; const n = Math.max(0, Math.min(state.img.v.n - 1, s)); if (n === state.sec) return; state.sec = n; draw(); }
   $("secRange").addEventListener("input", (e) => setSec(Number(e.target.value) - 1));
-  $("up").addEventListener("click", () => setSec(state.sec - 1));
-  $("down").addEventListener("click", () => setSec(state.sec + 1));
-  $("images").addEventListener("wheel", (e) => { if (!state.img || state.zoom) return; e.preventDefault(); setSec(state.sec + (e.deltaY > 0 ? 1 : -1)); }, { passive: false });
-  // drag up/down on the image (touch or pen) to move through sections
-  let drag = null;
-  $("images").addEventListener("pointerdown", (e) => { if (!state.img || state.zoom || e.pointerType === "mouse") return; drag = { y: e.clientY, s: state.sec, id: e.pointerId }; try { e.target.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ } });
-  $("images").addEventListener("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; const step = Math.max(10, $("images").clientHeight / 28); setSec(drag.s + Math.round((e.clientY - drag.y) / step)); });
-  const endDrag = () => { drag = null; };
-  $("images").addEventListener("pointerup", endDrag); $("images").addEventListener("pointercancel", endDrag);
-  for (const id of ["wB", "cB", "cA"]) $(id).addEventListener("input", (e) => { state[id] = Number(e.target.value); if (state.track) state.track.win = true; draw(); });
+  $("up").addEventListener("click", () => setSec(state.sec - 1)); $("down").addEventListener("click", () => setSec(state.sec + 1));
+  $("dots").addEventListener("click", (e) => { const d = e.target.closest("button"); if (d) setSec(Number(d.dataset.s)); });
+  let wheel = 0, wheelAt = 0;           // one section per mouse notch; a trackpad needs about 40 px per section
+  $("images").addEventListener("wheel", (e) => {
+    if (!state.img || state.zoom) return; e.preventDefault(); if (e.timeStamp - wheelAt > 250 || Math.sign(e.deltaY) !== Math.sign(wheel)) wheel = 0; wheelAt = e.timeStamp;
+    if (e.deltaMode || Math.abs(e.deltaY) >= 80) { wheel = 0; setSec(state.sec + Math.sign(e.deltaY)); return; } wheel += e.deltaY; if (Math.abs(wheel) >= 40) { setSec(state.sec + Math.sign(wheel)); wheel = 0; }
+  }, { passive: false });
+  let drag = null;                      // drag up or down on the image (touch or pen) to move through sections
+  $("images").addEventListener("pointerdown", (e) => { if (!state.img || state.zoom || e.pointerType === "mouse") return; drag = { y: e.clientY, s: state.sec, id: e.pointerId }; try { e.target.setPointerCapture(e.pointerId); } catch (err) { /* optional */ } });
+  $("images").addEventListener("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; setSec(drag.s + Math.round((e.clientY - drag.y) / Math.max(10, $("images").clientHeight / 28))); });
+  for (const t of ["pointerup", "pointercancel"]) $("images").addEventListener(t, () => { drag = null; });
+  for (const id of ["wB", "cB", "cA"]) $(id).addEventListener("input", (e) => { state[id] = Number(e.target.value); draw(); });
   $("resetW").addEventListener("click", () => { state.wB = 0; state.cB = 100; state.cA = 100; $("wB").value = 0; $("cB").value = 100; $("cA").value = 100; draw(); });
-  for (const id of ["goBox", "goBox2"]) $(id).addEventListener("click", () => { if (state.img) { setSec(state.img.v.box.start); if (state.zoom) centerZoom(); } });
-
+  const toBox = () => { if (state.img) { setSec(state.img.v.box.start); if (state.zoom) centerZoom(); } }; $("goBox").addEventListener("click", toBox);
   function applyView() {
-    for (const b of $("viewSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === state.mode));
-    for (const b of $("zoomSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", String(state.zoom));
-    $("paneB").hidden = state.mode === "a"; $("paneA").hidden = state.mode === "b";
-    $("images").classList.toggle("one", state.mode !== "both");
-    for (const p of [$("paneB"), $("paneA")]) p.classList.toggle("zoom", state.zoom);
-    draw();
+    for (const b of $("viewSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === state.mode)); for (const b of $("zoomSeg").querySelectorAll("button")) b.setAttribute("aria-pressed", String(state.zoom));
+    $("paneB").hidden = state.mode === "a"; $("paneA").hidden = state.mode === "b"; $("images").classList.toggle("one", state.mode !== "both"); for (const p of [$("paneB"), $("paneA")]) p.classList.toggle("zoom", state.zoom); draw();
   }
-  function centerZoom() {
-    requestAnimationFrame(() => {
-      if (!state.img) return;
-      const v = state.img.v, b = v.box, R1 = state.part === "R1";
-      const fx = R1 ? (b.c0 + b.c1 + 1) / 2 / v.w : 0.5, fy = R1 ? (b.r0 + b.r1 + 1) / 2 / v.h : 0.5;
-      for (const p of [$("paneB"), $("paneA")]) { const st = p.querySelector(".stage"); p.scrollLeft = fx * st.clientWidth - p.clientWidth / 2; p.scrollTop = fy * st.clientHeight - p.clientHeight / 2; }
-    });
+  function centerZoom() {               // at once, and again after the next frame, when the browser has settled the layout
+    const go = () => { if (!state.img || !state.zoom) return; const v = state.img.v, b = v.box, fx = (b.c0 + b.c1 + 1) / 2 / v.w, fy = (b.r0 + b.r1 + 1) / 2 / v.h;
+      for (const p of [$("paneB"), $("paneA")]) { const st = p.querySelector(".stage"); p.scrollLeft = fx * st.clientWidth - p.clientWidth / 2; p.scrollTop = fy * st.clientHeight - p.clientHeight / 2; } };
+    go(); requestAnimationFrame(go);
   }
-  function setMode(m) { state.mode = m; if (state.track) state.track.views.add(m); try { localStorage.setItem(LSV, m); } catch (e) { /* */ } applyView(); }
+  function setMode(m) { state.mode = m; if (state.track) state.track.views.add(m); try { localStorage.setItem(LSV, m); } catch (e) { /* */ } applyView(); if (state.zoom) centerZoom(); }
   function setZoom(z) { state.zoom = z; if (z && state.track) state.track.zoom = true; applyView(); if (z) centerZoom(); }
-  $("viewSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.v); });
-  $("zoomSeg").addEventListener("click", (e) => { if (e.target.closest("button")) setZoom(!state.zoom); });
-  // keep the two panes panned together when zoomed
-  let syncing = false;
+  $("viewSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.v); }); $("zoomSeg").addEventListener("click", (e) => { if (e.target.closest("button")) setZoom(!state.zoom); });
+  let syncing = false;                  // keep the two panes together when zoomed
   for (const [a, b] of [["paneB", "paneA"], ["paneA", "paneB"]]) $(a).addEventListener("scroll", () => { if (syncing || !state.zoom) return; syncing = true; $(b).scrollLeft = $(a).scrollLeft; $(b).scrollTop = $(a).scrollTop; requestAnimationFrame(() => { syncing = false; }); });
 
-  // ---------- answer panel ----------
+  // ---------- the answer: yes or no, 1 to 5, and every section of the box viewed ----------
+  function missing() {
+    if (!state.img) return "Loading…"; if (state.fb) return ""; const b = state.img.v.box, n = b.s1 - b.s0 + 1; let k = 0; for (let s = b.s0; s <= b.s1; s++) k += state.track.seen.has(s);
+    return state.ans.yes === null ? "Answer yes or no" : state.ans.conf === null ? "How sure? Pick 1 to 5" : k < n ? "View all box sections (" + k + " of " + n + ")" : "";
+  }
   function paintAnswer() {
-    const R1 = state.part === "R1";
-    $("partTag").textContent = NAMES[state.part] || "";
-    $("qText").textContent = R1 ? "Acute infarct inside the box?" : "Acute infarct anywhere in this scan?";
-    $("boxInfo").hidden = !R1 || !state.img; $("goBox2").hidden = !R1 || !state.img;
-    if (R1 && state.img) { const b = state.img.v.box; $("boxSecs").textContent = "Box on sections " + (b.s0 + 1) + "–" + (b.s1 + 1); }
-    for (const btn of $("qYes").querySelectorAll("button")) btn.setAttribute("aria-pressed", String(Number(btn.dataset.v) === state.ans.yes));
-    for (const btn of $("qConf").querySelectorAll("button")) btn.setAttribute("aria-pressed", String(Number(btn.dataset.v) === state.ans.conf));
-    $("need").textContent = !state.img ? "" : state.ans.yes === null ? "Answer yes or no." : state.ans.conf === null ? "How sure are you? Pick 1 to 5." : "";
-    $("submit").disabled = state.ans.yes === null || state.ans.conf === null || !state.img;
-    sheetPad();
+    for (const [id, k] of [["qYes", "yes"], ["qConf", "conf"]]) for (const b of $(id).querySelectorAll("button")) { b.setAttribute("aria-pressed", String(Number(b.dataset.v) === state.ans?.[k])); b.disabled = state.fb; }
+    const m = missing(); $("submit").disabled = !!m; $("submit").textContent = m || (state.fb ? (state.prac.i + 1 >= state.practice.items.length ? "Finish practice" : "Next practice box") : state.part === "P" ? "Check my answer" : "Submit and next"); sheetPad();
   }
-  function sheetPad() {
-    const fixed = state.view === "read" && getComputedStyle($("read").querySelector(".panel")).position === "fixed";
-    document.documentElement.style.setProperty("--sheet", fixed ? ($("read").querySelector(".panel").offsetHeight + 12) + "px" : "0px");
-  }
+  function sheetPad() { const p = $("read").querySelector(".panel"), fixed = state.view === "read" && getComputedStyle(p).position === "fixed"; document.documentElement.style.setProperty("--sheet", fixed ? (p.offsetHeight + 12) + "px" : "0px"); }
   window.addEventListener("resize", sheetPad);
-  function setYes(v) { if (!state.ans) return; state.ans.yes = v; paintAnswer(); }
-  function setConf(v) { if (!state.ans) return; state.ans.conf = v; paintAnswer(); }
-  $("qYes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setYes(Number(b.dataset.v)); });
-  $("qConf").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setConf(Number(b.dataset.v)); });
+  const setAns = (k, v) => { if (state.img && !state.fb) { state.ans[k] = v; paintAnswer(); } };
+  $("qYes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setAns("yes", Number(b.dataset.v)); }); $("qConf").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setAns("conf", Number(b.dataset.v)); });
   function submit() {
-    if (state.view !== "read" || state.ans?.yes === null || state.ans?.conf === null || !state.img) return;
-    const t = state.track, seen = [...t.seen];
-    const rec = { yes: state.ans.yes, conf: state.ans.conf, ms: Math.round(performance.now() - state.started), pos: state.i, at: new Date().toISOString(),
-      secs: seen.length, smin: Math.min(...seen), smax: Math.max(...seen), n: state.img.v.n, views: [...t.views].join(","), dev: device(), sess: SESSION };
-    if (state.part === "R1") rec.box = t.box;
-    if (t.zoom) rec.zoom = true;
-    if (t.win) rec.win = [state.wB, state.cB, state.cA];
-    state.local[state.part][state.vol] = rec;
-    saveLocal(); pushRemote(); state.vol = null; route(); window.scrollTo({ top: 0 });
+    if (state.view !== "read" || missing()) return;
+    if (state.part === "P") {
+      if (state.fb) { state.prac.i += 1; state.vol = null; nextBox(); window.scrollTo({ top: 0 }); return; }
+      const it = state.img.v.item, ok = it.answer === state.ans.yes; state.prac.right += ok; state.fb = true; $("fb").hidden = false; $("fbHead").textContent = ok ? "You agree with the experts." : "The experts read it differently.";
+      $("fbText").textContent = it.answer ? "They outlined an infarct here (teal line)." : "They outlined no infarct in this box."; if (it.answer) state.sec = state.img.v.box.start; draw(); return;
+    }
+    const t = state.track, seen = [...t.seen], rec = { yes: state.ans.yes, conf: state.ans.conf, ms: clockRead(), pos: state.i, at: new Date().toISOString(), secs: seen.length, smin: Math.min(...seen), smax: Math.max(...seen), n: state.img.v.n, box: true, views: [...t.views].join(","), dev: device(), sess: SESSION };
+    if (t.zoom) rec.zoom = true; if (state.wB !== 0 || state.cB !== 100 || state.cA !== 100) rec.win = [state.wB, state.cB, state.cA];
+    state.local.R1[state.vol] = rec; saveLocal(); pushRemote(); state.vol = null; state.img = null; nextBox(); window.scrollTo({ top: 0 });
   }
   $("submit").addEventListener("click", submit);
   document.addEventListener("keydown", (e) => {
-    if (state.view !== "read" || e.target.closest?.("input, select, textarea") || e.metaKey || e.ctrlKey) return;
-    const k = e.key;
-    if (k === "ArrowUp") { e.preventDefault(); setSec(state.sec - 1); }
-    else if (k === "ArrowDown") { e.preventDefault(); setSec(state.sec + 1); }
-    else if (k === "y" || k === "Y") setYes(1);
-    else if (k === "n" || k === "N") setYes(0);
-    else if (/^[1-5]$/.test(k)) setConf(Number(k));
-    else if (k === "v" || k === "V") setMode({ both: "b", b: "a", a: "both" }[state.mode]);
-    else if (k === "z" || k === "Z") setZoom(!state.zoom);
-    else if (k === "Enter" && !e.target.closest?.("button")) { e.preventDefault(); submit(); }
+    if (state.view !== "read" || e.target.closest?.("input, select, textarea") || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
+    if (k === "arrowup") { e.preventDefault(); setSec(state.sec - 1); } else if (k === "arrowdown") { e.preventDefault(); setSec(state.sec + 1); } else if (k === "y") setAns("yes", 1); else if (k === "n") setAns("yes", 0); else if (/^[1-5]$/.test(k)) setAns("conf", Number(k));
+    else if (k === "v") setMode({ both: "b", b: "a", a: "both" }[state.mode]); else if (k === "z") setZoom(!state.zoom); else if (k === "b") toBox(); else if (k === "enter" && !e.repeat && !e.target.closest?.("button, summary")) { e.preventDefault(); submit(); }
   });
 
-  // ---------- end screen and backup code ----------
-  function code() { return btoa(unescape(encodeURIComponent(JSON.stringify({ s8: 5, ...state.local })))); }
-  function showDone(finished) {
-    show("done"); paintTop();
-    $("doneTitle").textContent = finished ? "Both readings complete" : "Your backup code";
-    $("doneText").textContent = finished
-      ? (isTest(state.local) ? "Test run complete. Go back to the menu to delete your test answers and try again." : state.canSave ? "Thank you. All your answers are saved online for the study lead. You can close this page." : "Thank you. Some answers have not reached the study sheet yet. Keep this page open with a connection for a minute, or send the code below to the study lead.")
-      : "This code holds every answer you have given so far.";
-    $("codeBox").hidden = finished && state.canSave;
-    $("code").value = code();
-    $("back").hidden = finished && !isTest(state.local);
+  // ---------- end of the practice or a part ----------
+  function finish(p) {
+    if (p === "P") { const { right } = state.prac, n = state.practice.items.length; if (!state.local.practice) { state.local.practice = true; saveLocal(); } endScreen("Practice finished", "You agreed with the experts on " + right + " of " + n + " boxes. The study boxes work the same way, but the answer is not shown."); return; }
+    if (p === "1") { const two = part("2"); endScreen("Part 1 is finished. Thank you.", two.open ? "Part 2 is open." : "Part 2 opens on " + longDate(two.opens) + ". Please do not look at these scans again before then.", two.open ? null : two.opens); return; }
+    endScreen("You have finished both parts. Thank you.", "That is everything we needed. You can close this page.");
   }
-  $("homeCode").addEventListener("click", () => showDone(false));
-  $("back").addEventListener("click", () => goHome());
-  $("copy").addEventListener("click", async () => {
-    const t = $("code");
-    try { await navigator.clipboard.writeText(t.value); $("copy").textContent = "Copied"; }
-    catch (e) { t.focus(); t.select(); $("copy").textContent = "Selected: press Ctrl+C or ⌘C"; }
-    setTimeout(() => { $("copy").textContent = "Copy code"; }, 2500);
+  function endScreen(title, text, date) { state.part = null; state.vol = null; state.img = null; state.ended = title; show("done"); $("doneTitle").textContent = title; $("doneText").textContent = text; $("codeBox").hidden = true; $("onNote").textContent = ""; $("calRow").hidden = !date;
+    const p = !practiced() || title === "Your backup code" ? "" : !part("1").done ? "1" : part("2").open && !part("2").done ? "2" : ""; $("goOn").hidden = !p; $("goOn").dataset.p = p; $("goOn").textContent = (p && part(p).n ? "Continue Part " : "Start Part ") + p; if (date) setCalendar(date); paintSaved(); window.scrollTo({ top: 0 }); }
+  function paintSaved() {
+    const n = unsent().length, prac = state.ended === "Practice finished", codeOnly = state.ended === "Your backup code", busy = n > 0 && state.sending > 0;
+    $("doneSave").textContent = prac || codeOnly ? "" : busy ? "Saving your last answers online…" : n ? n + (n === 1 ? " answer is" : " answers are") + " still on the way to the study sheet. Keep this page open for a minute, or send the code below to the study lead." : online() ? "All your answers are saved online." : "Your answers are saved on this device. Please send the code below to the study lead.";
+    $("codeBox").hidden = !(codeOnly || (!prac && !busy && (n > 0 || !online()))); if (!$("codeBox").hidden) $("code").value = code();
+  }
+  $("homeCode").addEventListener("click", () => endScreen("Your backup code", "This code holds every answer you have given so far.")); $("back").addEventListener("click", goHome); $("goOn").addEventListener("click", (e) => start(e.currentTarget.dataset.p, e.currentTarget));
+  $("copy").addEventListener("click", async () => { const t = $("code"); try { await navigator.clipboard.writeText(t.value); $("copy").textContent = "Copied"; } catch (e) { t.focus(); t.select(); $("copy").textContent = "Selected: press Ctrl+C or ⌘C"; } setTimeout(() => { $("copy").textContent = "Copy code"; }, 2500); });
+  const myLink = () => location.origin + location.pathname + "?r=" + idOf(state.local?.profile.name), ymd = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  let icsDate = null;
+  function setCalendar(d) { icsDate = d; const e = new Date(d.getTime() + DAY); $("calG").href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: "DWI reading study: Part 2 is open", dates: ymd(d) + "/" + ymd(e), details: "Your link: " + myLink() }); }
+  $("calI").addEventListener("click", () => {
+    const e = new Date(icsDate.getTime() + DAY), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DWI reading study//EN", "BEGIN:VEVENT", "UID:part2-" + ymd(icsDate) + "@dwi-reading-study", "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""), "DTSTART;VALUE=DATE:" + ymd(icsDate), "DTEND;VALUE=DATE:" + ymd(e), "SUMMARY:DWI reading study: Part 2 is open", "DESCRIPTION:Your link: " + myLink(), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = el("a"); a.href = URL.createObjectURL(new Blob([L], { type: "text/calendar" })); a.download = "dwi-reading-part-2.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
+  $("cal2").addEventListener("click", () => endScreen("Part 1 is finished. Thank you.", "Part 2 opens on " + longDate(part("2").opens) + ".", part("2").opens));
 
   // ---------- boot ----------
-  state.local = loadLocal();
-  if (state.local) logSession();
-  paintStore(); applyView(); syncForm();
-  Promise.all([fetch("volumes.json").then((r) => r.json()), fetch("box/items.json").then((r) => r.json())]).then(([m, b]) => { state.meta = m; state.box = b; route(); })
-    .catch(() => { show("home"); $("home").querySelector(".hero p").textContent = "The study files could not load. Check your connection and reload the page."; });
-  sync(); startProgress();
+  const getJson = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.json(); };
+  (async () => {
+    applyView(); syncForm();
+    try { [state.box, state.practice] = await Promise.all([getJson("box/items.json"), getJson("practice/practice.json")]); }
+    catch (e) { $("home").hidden = false; $("intro").textContent = "The study files could not load. Check your connection and reload the page."; for (const id of ["steps", "profileForm", "welcome"]) $(id).hidden = true; return; }
+    let name = linked; try { name = name || localStorage.getItem(LS) || ""; } catch (e) { /* */ }
+    state.local = name ? loadLocal(name) : null; if (state.local) logSession(); goHome(); if (state.local) sync(); else adopt();
+  })();
 }
 </script>
 </body>
